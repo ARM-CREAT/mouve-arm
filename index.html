@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#14a44d"/>
+<title>ARM — Alliance pour le Rassemblement Malien</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="logo.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="logo.svg"/>
+<meta name="description" content="Mouvement de soutien à l'Alliance pour le Rassemblement Malien. Fraternité, Liberté, Égalité."/>
+<style>
+:root{
+  --vert:#14a44d; --vert-d:#0a3d1f; --jaune:#f6d50f; --rouge:#ce1126;
+  --bg:#f7f8f5; --card:#ffffff; --text:#0e1b14; --muted:#5a6b62;
+  --line:#e3e8e2; --shadow:0 6px 24px rgba(10,61,31,.08);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
+img,svg{max-width:100%;display:block}
+a{color:var(--vert-d);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+
+/* Bandeau drapeau */
+.flag{height:6px;background:linear-gradient(90deg,var(--vert) 0 33.33%,var(--jaune) 33.33% 66.66%,var(--rouge) 66.66% 100%)}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 18px;max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:48px;height:48px}
+.brand h1{margin:0;font-size:18px;line-height:1.1;color:var(--vert-d)}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:1px}
+nav.menu{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.menu button{background:transparent;border:0;padding:8px 12px;border-radius:9px;color:var(--vert-d);font-weight:600;font-size:14px}
+nav.menu button:hover{background:#eef6ee}
+nav.menu button.active{background:var(--vert);color:#fff}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;color:var(--vert-d)}
+.iconbtn.primary{background:var(--vert);color:#fff;border-color:var(--vert)}
+.iconbtn.primary:hover{background:var(--vert-d)}
+.hambtn{display:none}
+@media(max-width:980px){
+  nav.menu{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;border-bottom:1px solid var(--line);padding:10px}
+  nav.menu.open{display:flex}
+  .hambtn{display:inline-flex}
+}
+
+/* Hero */
+.hero{position:relative;background:radial-gradient(ellipse at top right,#14a44d 0%,#0a3d1f 70%);color:#fff;padding:48px 18px 60px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:url("logo.svg") no-repeat center right;background-size:420px;opacity:.08}
+.hero-wrap{max-width:1280px;margin:0 auto;position:relative}
+.hero h2{font-size:clamp(28px,4vw,46px);margin:0 0 10px;line-height:1.15}
+.hero p.lead{max-width:760px;font-size:17px;color:#e9f5ec;margin:0 0 22px}
+.hero .devise{display:inline-flex;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;font-weight:600;letter-spacing:1px;border:1px solid rgba(255,255,255,.25)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.cta button{padding:12px 18px;border-radius:11px;border:0;font-weight:700}
+.cta .b1{background:var(--jaune);color:var(--vert-d)}
+.cta .b2{background:#fff;color:var(--vert-d)}
+.cta .b3{background:transparent;border:1px solid #fff;color:#fff}
+
+/* Layout sections */
+main{max-width:1280px;margin:0 auto;padding:24px 18px 80px}
+section.page{display:none;animation:fade .25s ease}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.h-section{display:flex;align-items:end;gap:14px;border-bottom:2px solid var(--vert);padding-bottom:8px;margin:8px 0 22px}
+.h-section h3{margin:0;color:var(--vert-d);font-size:24px}
+.h-section .sub{color:var(--muted);font-size:13px;margin-left:auto}
+
+/* Cards & grids */
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;color:var(--vert-d)}
+.card .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.tag.v{background:#e6f5ec;color:var(--vert-d)}
+.tag.j{background:#fff7c2;color:#7a5a00}
+.tag.r{background:#fde2e6;color:#a30c1f}
+
+/* Forms */
+.form-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--vert-d);margin-bottom:4px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=password],input[type=url],select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)
+}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:0;background:var(--vert);color:#fff;font-weight:700}
+.btn:hover{background:var(--vert-d)}
+.btn.alt{background:#fff;color:var(--vert-d);border:1px solid var(--vert)}
+.btn.warn{background:var(--rouge)}
+.btn.gold{background:var(--jaune);color:var(--vert-d)}
+.btn.sm{padding:6px 10px;font-size:13px}
+
+/* Member */
+.member{display:flex;gap:14px;align-items:center}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--vert),var(--jaune));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex-shrink:0;border:3px solid #fff;box-shadow:var(--shadow)}
+
+/* Chat */
+.chat{display:flex;flex-direction:column;height:520px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.chat .msgs{flex:1;overflow-y:auto;padding:14px;background:#fafdf9}
+.msg{margin-bottom:10px;max-width:78%;padding:8px 12px;border-radius:14px;background:#eaf5ec;color:#0c2f17}
+.msg.me{margin-left:auto;background:var(--vert);color:#fff}
+.msg .who{font-size:11px;font-weight:700;opacity:.85;margin-bottom:2px}
+.msg .when{font-size:10px;opacity:.7;margin-top:2px;text-align:right}
+.chat .composer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+
+/* Stats */
+.stat{display:flex;align-items:center;gap:14px;padding:18px;background:linear-gradient(135deg,#fff,#f1faf3);border:1px solid var(--line);border-radius:var(--r)}
+.stat .n{font-size:28px;font-weight:800;color:var(--vert-d)}
+.stat .l{color:var(--muted);font-size:13px}
+
+/* Tables */
+table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+table.tbl th, table.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+table.tbl th{background:#f1faf3;color:var(--vert-d);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+table.tbl tr:last-child td{border-bottom:0}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(10,30,18,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:var(--r);max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal-box h3{margin:0 0 12px;color:var(--vert-d)}
+.close-x{float:right;background:transparent;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--vert-d);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+
+/* Donations */
+.don-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.don-grid button{padding:14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--vert-d);font-size:16px}
+.don-grid button.sel{border-color:var(--vert);background:#e6f5ec}
+.payway{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.payway label{cursor:pointer;border:1px solid var(--line);padding:12px;border-radius:10px;display:flex;align-items:center;gap:10px;background:#fff;margin:0}
+.payway input[type=radio]{margin:0}
+.payway .has{background:#e6f5ec;border-color:var(--vert)}
+
+/* Footer */
+footer{background:var(--vert-d);color:#cfe7d8;padding:32px 18px 16px;margin-top:40px}
+footer .ftin{max-width:1280px;margin:0 auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer h5{margin:0 0 8px;color:#fff}
+footer a{color:#cfe7d8}
+footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-top:14px;font-size:12px;text-align:center;opacity:.85}
+
+/* Admin */
+.admin-shell{display:grid;grid-template-columns:240px 1fr;gap:18px}
+@media(max-width:880px){.admin-shell{grid-template-columns:1fr}}
+.admin-side{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;height:fit-content;position:sticky;top:80px}
+.admin-side button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px;background:transparent;border:0;color:var(--vert-d);font-weight:600;margin-bottom:4px}
+.admin-side button:hover,.admin-side button.active{background:#eef6ee}
+.admin-side .danger{color:var(--rouge)}
+
+/* PWA install banner */
+.install{display:none;position:fixed;bottom:18px;right:18px;background:#fff;border:1px solid var(--line);padding:12px 14px;border-radius:12px;box-shadow:var(--shadow);z-index:80;max-width:300px}
+.install.show{display:block}
+
+/* Utility */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.right{margin-left:auto}
+.muted{color:var(--muted)}
+.center{text-align:center}
+hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--vert-d);font-weight:600;font-size:13px}
+.tabs button.active{background:var(--vert);color:#fff;border-color:var(--vert)}
+.kbd{background:#f1faf3;border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12px;font-family:monospace}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.gallery .item{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gallery .item img,.gallery .item video{width:100%;height:140px;object-fit:cover;background:#000}
+.gallery .item .cap{padding:8px;font-size:12px}
+
+/* Carte d'adhérent (rendu écran/imprimable) */
+.adh-card{width:340px;background:linear-gradient(135deg,#0a3d1f 0%,#14a44d 60%,#f6d50f 100%);color:#fff;border-radius:16px;padding:18px;font-family:'Segoe UI',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.adh-card::before{content:"";position:absolute;inset:0;background:url('logo.svg') no-repeat center right;background-size:200px;opacity:.10}
+.adh-card .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative}
+.adh-card .h img{width:42px;height:42px;background:#fff;border-radius:8px;padding:3px}
+.adh-card .h strong{font-size:13px;letter-spacing:1px}
+.adh-card .h small{font-size:9px;opacity:.85;display:block}
+.adh-card .num{background:rgba(0,0,0,.2);border-radius:8px;padding:8px 10px;font-family:monospace;font-size:18px;font-weight:700;text-align:center;margin-bottom:10px;letter-spacing:1px;position:relative}
+.adh-card .info{font-size:13px;line-height:1.6;position:relative}
+.adh-card .info strong{font-size:18px}
+.adh-card .ft{display:flex;justify-content:space-between;align-items:end;margin-top:14px;font-size:10px;opacity:.85;position:relative}
+
+/* Bouton partage flottant */
+.share-fab{position:fixed;bottom:20px;left:20px;background:var(--vert);color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);border:0;cursor:pointer;font-size:22px;z-index:60}
+.share-fab:hover{background:var(--vert-d)}
+
+/* Newsletter banner */
+.newsletter{background:linear-gradient(90deg,var(--vert),var(--vert-d));color:#fff;padding:24px;border-radius:var(--r);margin-top:22px}
+.newsletter h4{margin:0 0 8px;color:#fff;font-size:20px}
+.newsletter input{flex:1;min-width:200px}
+.newsletter form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* Print styles */
+@media print{
+  header.top, footer, nav, .cta, .iconbtn, .btn, .install, .toast, .share-fab, .admin-side{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:1px solid #999;break-inside:avoid}
+  .hero{background:#fff;color:#000;padding:0}
+  .hero p, .hero h2{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+
+<header class="top">
+  <div class="bar">
+    <div class="brand">
+      <img src="logo.svg" alt="Logo ARM"/>
+      <div>
+        <h1>A.R.M</h1>
+        <small>Alliance pour le Rassemblement Malien</small>
+      </div>
+    </div>
+    <button class="iconbtn hambtn" id="hamb" aria-label="Menu">☰ Menu</button>
+    <nav class="menu" id="menu">
+      <button data-page="accueil" class="active">Accueil</button>
+      <button data-page="programme">Programme</button>
+      <button data-page="membres">Bureau</button>
+      <button data-page="actualites">Actualités</button>
+      <button data-page="evenements">Événements</button>
+      <button data-page="medias">Médias</button>
+      <button data-page="visio">Visio</button>
+      <button data-page="adherents">Adhérents</button>
+      <button data-page="adhesion">Adhérer</button>
+      <button data-page="dons">Soutenir</button>
+      <button data-page="chat">Chat</button>
+      <button data-page="contact">Contact</button>
+      <button data-page="admin" id="adminBtn">🔐 Admin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+<section class="page active" id="page-accueil">
+  <div class="hero">
+    <div class="hero-wrap">
+      <span class="devise">FRATERNITÉ • LIBERTÉ • ÉGALITÉ</span>
+      <h2 id="heroTitle">Ensemble pour un Mali uni, fraternel et prospère</h2>
+      <p class="lead" id="heroLead">L'Alliance pour le Rassemblement Malien (ARM) est un mouvement apolitique, indépendant et citoyen, voué à promouvoir les valeurs de solidarité, d'unité et de développement de notre cher Mali. Rejoignez-nous, soutenez-nous, agissons ensemble.</p>
+      <div class="cta">
+        <button class="b1" onclick="go('adhesion')">✊ Adhérer maintenant</button>
+        <button class="b2" onclick="go('dons')">💛 Soutenir l'ARM</button>
+        <button class="b3" onclick="go('programme')">📜 Notre Programme</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid c4" style="margin-top:24px">
+    <div class="stat"><div><div class="n" id="kpi-adh">0</div><div class="l">Adhérents</div></div></div>
+    <div class="stat"><div><div class="n" id="kpi-act">0</div><div class="l">Actualités publiées</div></div></div>
+    <div class="stat"><div><div class="n" id="kpi-evt">0</div><div class="l">Événements à venir</div></div></div>
+    <div class="stat"><div><div class="n" id="kpi-don">0 FCFA</div><div class="l">Soutien total reçu</div></div></div>
+  </div>
+
+  <div class="grid c2" style="margin-top:22px">
+    <div class="card">
+      <h4>📰 Dernière actualité</h4>
+      <div id="home-news"><p class="muted">Aucune actualité publiée pour le moment.</p></div>
+      <button class="btn alt sm" onclick="go('actualites')">Voir toutes les actualités →</button>
+    </div>
+    <div class="card">
+      <h4>📅 Prochain événement</h4>
+      <div id="home-evt"><p class="muted">Aucun événement programmé.</p></div>
+      <button class="btn alt sm" onclick="go('evenements')">Tous les événements →</button>
+    </div>
+  </div>
+
+  <div class="newsletter">
+    <h4>📬 Restez informé(e)</h4>
+    <p style="margin:0;opacity:.95">Inscrivez-vous à la lettre d'information ARM pour recevoir actualités, événements et appels à mobilisation.</p>
+    <form onsubmit="event.preventDefault();sInscrireNL()">
+      <input type="email" id="nlMail" placeholder="Votre adresse email" required/>
+      <input type="text" id="nlNom" placeholder="Votre nom (facultatif)"/>
+      <button class="btn gold" type="submit">M'abonner</button>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h4>📜 Aperçu du programme ARM</h4>
+    <div id="home-prog" style="white-space:pre-wrap;color:#222;max-height:240px;overflow:hidden;position:relative">
+      <div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,#fff)"></div>
+    </div>
+    <button class="btn alt sm" onclick="go('programme')">Lire le programme complet →</button>
+  </div>
+</section>
+
+<!-- PROGRAMME -->
+<section class="page" id="page-programme">
+  <div class="h-section"><h3>📜 Programme officiel ARM</h3><span class="sub">Mis à jour par l'administration</span></div>
+  <div class="card" id="prog-content" style="white-space:pre-wrap"></div>
+</section>
+
+<!-- BUREAU -->
+<section class="page" id="page-membres">
+  <div class="h-section"><h3>👥 Bureau Exécutif</h3><span class="sub" id="membres-count"></span></div>
+  <div class="grid c2" id="membres-list"></div>
+</section>
+
+<!-- ACTUALITÉS -->
+<section class="page" id="page-actualites">
+  <div class="h-section"><h3>📰 Actualités</h3><span class="sub">Publications officielles en temps réel</span></div>
+  <div id="news-list" class="grid c2"></div>
+</section>
+
+<!-- ÉVÉNEMENTS -->
+<section class="page" id="page-evenements">
+  <div class="h-section"><h3>📅 Événements</h3><span class="sub">Réunions, campagnes, mobilisations</span></div>
+  <div id="evt-list" class="grid c2"></div>
+</section>
+
+<!-- MÉDIAS -->
+<section class="page" id="page-medias">
+  <div class="h-section"><h3>🎬 Médias & Galerie</h3><span class="sub">Photos & vidéos officielles</span></div>
+  <div id="media-list" class="gallery"></div>
+</section>
+
+<!-- VIDÉO CONFÉRENCE -->
+<section class="page" id="page-visio">
+  <div class="h-section"><h3>📹 Vidéo Conférence</h3><span class="sub">Salle officielle ARM</span></div>
+  <div class="card">
+    <p>Rejoignez la salle de conférence officielle de l'ARM. Aucun téléchargement nécessaire — la salle s'ouvre directement dans votre navigateur via Jitsi Meet (gratuit, sécurisé).</p>
+    <div class="form-row">
+      <div><label>Nom de la salle</label><input id="visioRoom" type="text" value="ARM-Mali-Officiel"/></div>
+      <div><label>Votre nom</label><input id="visioName" type="text" placeholder="Votre nom"/></div>
+    </div>
+    <button class="btn" onclick="lancerVisio()">▶️ Démarrer / Rejoindre la conférence</button>
+    <div id="visioFrame" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ADHÉRENTS -->
+<section class="page" id="page-adherents">
+  <div class="h-section"><h3>📋 Tableau des Adhérents</h3><span class="sub" id="adh-count"></span></div>
+  <div class="row" style="margin-bottom:10px">
+    <input type="text" id="adhSearch" placeholder="Rechercher (nom, n°, région…)" style="max-width:340px"/>
+    <select id="adhFilterRegion" style="max-width:200px"><option value="">Toutes régions</option></select>
+    <span class="right muted">Numéro d'adhérent attribué automatiquement</span>
+  </div>
+  <div style="overflow-x:auto"><table class="tbl" id="adhTable">
+    <thead><tr><th>N° Adhérent</th><th>Nom complet</th><th>Région</th><th>Cercle</th><th>Commune</th><th>Téléphone</th><th>Date</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<!-- ADHÉSION -->
+<section class="page" id="page-adhesion">
+  <div class="h-section"><h3>✊ Adhérer à l'ARM</h3><span class="sub">Numéro attribué automatiquement</span></div>
+  <div class="card">
+    <p class="muted">L'adhésion est gratuite et engage le militant à respecter les valeurs et la devise du mouvement : Fraternité, Liberté, Égalité.</p>
+    <form id="frmAdh" onsubmit="event.preventDefault();soumettreAdhesion();">
+      <div class="form-row">
+        <div><label>Nom *</label><input type="text" id="adhNom" required/></div>
+        <div><label>Prénom *</label><input type="text" id="adhPrenom" required/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Date de naissance</label><input type="date" id="adhDDN"/></div>
+        <div><label>Sexe</label><select id="adhSexe"><option value="">—</option><option>Homme</option><option>Femme</option></select></div>
+        <div><label>Profession</label><input type="text" id="adhProf"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Téléphone *</label><input type="tel" id="adhTel" required placeholder="+223..."/></div>
+        <div><label>Email</label><input type="email" id="adhEmail"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Région *</label><select id="adhRegion" required onchange="majCercles('adh')"><option value="">—</option></select></div>
+        <div><label>Cercle</label><select id="adhCercle" onchange="majCommunes('adh')"><option value="">—</option></select></div>
+        <div><label>Commune</label><select id="adhCommune"><option value="">—</option></select></div>
+      </div>
+      <div class="form-row">
+        <div><label>Quartier / Village</label><input type="text" id="adhQuartier"/></div>
+        <div><label>Pays de résidence</label><input type="text" id="adhPays" value="Mali"/></div>
+      </div>
+      <div><label>Motivation (facultatif)</label><textarea id="adhMot" placeholder="Pourquoi rejoindre l'ARM ?"></textarea></div>
+      <hr class="s"/>
+      <label><input type="checkbox" id="adhCharte" required/> Je m'engage à respecter la charte et les valeurs de l'ARM</label>
+      <div style="margin-top:14px">
+        <button class="btn" type="submit">✓ Valider mon adhésion</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- DONS -->
+<section class="page" id="page-dons">
+  <div class="h-section"><h3>💛 Soutenir l'ARM</h3><span class="sub">Paiement sécurisé · Reçu officiel</span></div>
+
+  <div class="grid c2">
+    <div class="card">
+      <h4>Faire un don en ligne</h4>
+      <p class="muted">Choisissez votre devise et votre montant. Paiement sécurisé par carte bancaire (Visa / Mastercard) ou Mobile Money.</p>
+
+      <label>Devise</label>
+      <select id="donDev" onchange="majMontants()">
+        <option value="XOF">FCFA (Franc CFA)</option>
+        <option value="EUR">EUR (Euro)</option>
+        <option value="USD">USD (Dollar américain)</option>
+        <option value="MAD">MAD (Dirham marocain)</option>
+        <option value="GBP">GBP (Livre sterling)</option>
+        <option value="CAD">CAD (Dollar canadien)</option>
+      </select>
+
+      <label style="margin-top:10px">Montant suggéré</label>
+      <div class="don-grid" id="donMontants"></div>
+      <label>Ou montant libre</label>
+      <input type="number" id="donLibre" min="1" placeholder="Saisir un montant"/>
+
+      <hr class="s"/>
+      <label>Mode de paiement</label>
+      <div class="payway">
+        <label><input type="radio" name="pm" value="visa" checked/> 💳 Visa / Mastercard</label>
+        <label><input type="radio" name="pm" value="orange"/> 🟧 Orange Money</label>
+        <label><input type="radio" name="pm" value="moov"/> 🔵 Moov Money</label>
+        <label><input type="radio" name="pm" value="bms"/> 🏦 Virement BMS</label>
+      </div>
+
+      <div class="form-row" style="margin-top:14px">
+        <div><label>Nom du donateur</label><input type="text" id="donNom"/></div>
+        <div><label>Email</label><input type="email" id="donMail"/></div>
+      </div>
+      <button class="btn gold" onclick="procederDon()" style="margin-top:8px">🔒 Procéder au paiement sécurisé</button>
+      <p class="muted" style="font-size:12px;margin-top:10px">⚠️ Démo : pour activer les paiements réels Visa/MC, connecter une passerelle (Stripe, CinetPay, PayDunya). Mobile Money via API Orange / Moov.</p>
+    </div>
+
+    <div class="card">
+      <h4>🏦 Compte bancaire officiel ARM (BMS Mali)</h4>
+      <p><strong>Banque :</strong> Banque Malienne de Solidarité (BMS-SA)<br>
+      <strong>Bénéficiaire :</strong> Alliance pour le Rassemblement Malien<br>
+      <strong>Adresse :</strong> Bamako, Sebenikoro, rue 530, porte 245<br>
+      <strong>Type de compte :</strong> Compte épargne</p>
+      <div style="background:#f1faf3;border:1px dashed var(--vert);border-radius:10px;padding:12px;font-family:monospace;font-size:14px">
+        <strong>RIB :</strong> ML10201001001875706501
+      </div>
+      <button class="btn alt sm" style="margin-top:10px" onclick="copier('ML10201001001875706501')">📋 Copier le RIB</button>
+      <button class="btn sm" style="margin-top:10px" onclick="telechargerRIB()">⬇️ Télécharger le RIB officiel (PDF)</button>
+
+      <hr class="s"/>
+      <h4>📱 Mobile Money</h4>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px;padding:12px;border:1px solid var(--line);border-radius:10px">
+          <div style="font-weight:700;color:#ff7900">🟧 Orange Money</div>
+          <div style="font-family:monospace;font-size:18px;margin-top:4px">+223 77 80 77 56</div>
+        </div>
+        <div style="flex:1;min-width:160px;padding:12px;border:1px solid var(--line);border-radius:10px">
+          <div style="font-weight:700;color:#0066cc">🔵 Moov Money</div>
+          <div style="font-family:monospace;font-size:18px;margin-top:4px">+223 77 80 77 56</div>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Tous les soutiens sont enregistrés et publiés de façon transparente dans le rapport mensuel du mouvement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section class="page" id="page-chat">
+  <div class="h-section"><h3>💬 Chat Public ARM</h3><span class="sub">Réseau social interne du mouvement</span></div>
+  <div class="card" style="padding:0">
+    <div class="chat">
+      <div class="msgs" id="chatMsgs"></div>
+      <div class="composer">
+        <input type="text" id="chatName" placeholder="Votre nom" style="max-width:160px"/>
+        <input type="text" id="chatText" placeholder="Écrire un message…"/>
+        <button class="btn" onclick="envoyerMsg()">Envoyer</button>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Les messages sont synchronisés en temps réel entre les onglets ouverts du même appareil. Pour un chat multi-utilisateur sur tous les appareils, déployer le backend décrit dans le README.</p>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="page-contact">
+  <div class="h-section"><h3>📨 Contact</h3><span class="sub">Écrivez au mouvement</span></div>
+  <div class="grid c2">
+    <div class="card">
+      <h4>📍 Siège</h4>
+      <p>Bamako, Sebenikoro<br>Rue 530, porte 245<br>Bamako, Mali</p>
+      <h4>☎️ Téléphones</h4>
+      <p>Président : +34 632 60 71 01<br>2ᵉ Vice-Président : +223 76 30 48 69<br>Trésorière : +223 75 17 99 20</p>
+      <h4>📧 Email</h4>
+      <p>contact@arm-mali.org<br>presidence@arm-mali.org</p>
+    </div>
+    <div class="card">
+      <h4>Envoyer un message</h4>
+      <form onsubmit="event.preventDefault();envoyerContact()">
+        <div class="form-row">
+          <div><label>Nom</label><input type="text" id="ctNom" required/></div>
+          <div><label>Email</label><input type="email" id="ctMail" required/></div>
+        </div>
+        <div><label>Sujet</label><input type="text" id="ctSuj" required/></div>
+        <div><label>Message</label><textarea id="ctMsg" required></textarea></div>
+        <button class="btn" type="submit" style="margin-top:10px">📤 Envoyer</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN LOGIN + DASHBOARD -->
+<section class="page" id="page-admin">
+  <div id="adminLogin">
+    <div class="h-section"><h3>🔐 Espace Administrateur</h3><span class="sub">Accès sécurisé</span></div>
+    <div class="card" style="max-width:480px;margin:0 auto">
+      <p>Cet espace est réservé à l'administrateur officiel du mouvement ARM. Toute publication apparaît immédiatement dans l'interface publique.</p>
+      <form onsubmit="event.preventDefault();loginAdmin()">
+        <div><label>Identifiant</label><input type="text" id="admUser" autocomplete="username" required/></div>
+        <div style="margin-top:10px"><label>Mot de passe</label><input type="password" id="admPass" autocomplete="current-password" required/></div>
+        <button class="btn" type="submit" style="margin-top:14px">🔓 Se connecter</button>
+        <p id="admErr" style="color:var(--rouge);margin-top:10px;display:none">Identifiants incorrects.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminDash" style="display:none">
+    <div class="h-section">
+      <h3>🛠️ Tableau de bord administrateur</h3>
+      <span class="sub">Connecté · <button class="btn sm warn" onclick="logoutAdmin()">Se déconnecter</button></span>
+    </div>
+    <div class="admin-shell">
+      <aside class="admin-side">
+        <button data-adm="apercu" class="active">📊 Aperçu</button>
+        <button data-adm="contenu">🏠 Page d'accueil</button>
+        <button data-adm="programme">📜 Programme</button>
+        <button data-adm="bureau">👥 Bureau exécutif</button>
+        <button data-adm="actu">📰 Actualités</button>
+        <button data-adm="evt">📅 Événements</button>
+        <button data-adm="medias">🎬 Médias</button>
+        <button data-adm="adh">📋 Adhérents</button>
+        <button data-adm="dons">💛 Dons</button>
+        <button data-adm="msg">📨 Messages</button>
+        <button data-adm="nl">📬 Newsletter</button>
+        <button data-adm="notif">🔔 Notifications</button>
+        <button data-adm="param">⚙️ Paramètres</button>
+        <button data-adm="export">💾 Sauvegarde</button>
+      </aside>
+      <div class="admin-main">
+
+        <!-- Aperçu -->
+        <div class="admin-pane" data-pane="apercu">
+          <div class="grid c4">
+            <div class="stat"><div><div class="n" id="aKpiAdh">0</div><div class="l">Adhérents</div></div></div>
+            <div class="stat"><div><div class="n" id="aKpiAct">0</div><div class="l">Actualités</div></div></div>
+            <div class="stat"><div><div class="n" id="aKpiEvt">0</div><div class="l">Événements</div></div></div>
+            <div class="stat"><div><div class="n" id="aKpiDon">0</div><div class="l">Dons reçus</div></div></div>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h4>📈 Analyse rapide</h4>
+            <canvas id="chartAdh" height="120"></canvas>
+            <p class="muted" style="font-size:12px">Évolution des adhésions cumulées (7 derniers jours d'activité).</p>
+          </div>
+          <div class="card" style="margin-top:14px">
+            <h4>🔥 Activité récente</h4>
+            <div id="aActivity"></div>
+          </div>
+        </div>
+
+        <!-- Contenu accueil -->
+        <div class="admin-pane" data-pane="contenu" style="display:none">
+          <div class="card">
+            <h4>Modifier la page d'accueil</h4>
+            <div><label>Titre principal</label><input type="text" id="cfgTitre"/></div>
+            <div style="margin-top:8px"><label>Texte d'introduction</label><textarea id="cfgLead"></textarea></div>
+            <button class="btn" onclick="saveAccueil()" style="margin-top:10px">💾 Enregistrer</button>
+          </div>
+        </div>
+
+        <!-- Programme -->
+        <div class="admin-pane" data-pane="programme" style="display:none">
+          <div class="card">
+            <h4>Programme officiel ARM</h4>
+            <p class="muted" style="font-size:12px">Tout ce qui est publié ici apparaît immédiatement dans la rubrique « Programme » publique.</p>
+            <textarea id="cfgProg" style="min-height:380px;font-family:Georgia,serif"></textarea>
+            <button class="btn" onclick="saveProg()" style="margin-top:10px">💾 Publier le programme</button>
+          </div>
+        </div>
+
+        <!-- Bureau -->
+        <div class="admin-pane" data-pane="bureau" style="display:none">
+          <div class="card">
+            <h4>Ajouter / modifier un membre du bureau</h4>
+            <div class="form-row">
+              <div><label>Nom complet *</label><input type="text" id="mNom"/></div>
+              <div><label>Fonction *</label><input type="text" id="mFonc" placeholder="ex: Président, Trésorière..."/></div>
+            </div>
+            <div class="form-row">
+              <div><label>Profession</label><input type="text" id="mProf"/></div>
+              <div><label>Adresse</label><input type="text" id="mAdr"/></div>
+            </div>
+            <div class="form-row">
+              <div><label>Téléphone</label><input type="text" id="mTel"/></div>
+              <div><label>Email</label><input type="email" id="mMail"/></div>
+              <div><label>Photo (URL)</label><input type="url" id="mImg" placeholder="https://..."/></div>
+            </div>
+            <button class="btn" onclick="ajouterMembre()">➕ Ajouter / Mettre à jour</button>
+            <hr class="s"/>
+            <h4>Bureau actuel</h4>
+            <div id="aBureauList"></div>
+          </div>
+        </div>
+
+        <!-- Actualités -->
+        <div class="admin-pane" data-pane="actu" style="display:none">
+          <div class="card">
+            <h4>Publier une actualité</h4>
+            <div><label>Titre</label><input type="text" id="nTitre"/></div>
+            <div style="margin-top:8px"><label>Catégorie</label>
+              <select id="nCat"><option>Communiqué</option><option>Annonce</option><option>Mobilisation</option><option>Urgence nationale</option><option>Campagne</option></select>
+            </div>
+            <div style="margin-top:8px"><label>Image (URL, optionnel)</label><input type="url" id="nImg"/></div>
+            <div style="margin-top:8px"><label>Contenu</label><textarea id="nTxt" style="min-height:160px"></textarea></div>
+            <button class="btn" onclick="publierActu()" style="margin-top:10px">📢 Publier l'actualité</button>
+            <hr class="s"/>
+            <h4>Actualités publiées</h4>
+            <div id="aActuList"></div>
+          </div>
+        </div>
+
+        <!-- Événements -->
+        <div class="admin-pane" data-pane="evt" style="display:none">
+          <div class="card">
+            <h4>Programmer un événement</h4>
+            <div class="form-row">
+              <div><label>Titre</label><input type="text" id="eTitre"/></div>
+              <div><label>Date</label><input type="datetime-local" id="eDate"/></div>
+            </div>
+            <div class="form-row">
+              <div><label>Lieu</label><input type="text" id="eLieu"/></div>
+              <div><label>Type</label><select id="eType"><option>Réunion</option><option>Campagne de sensibilisation</option><option>Mobilisation</option><option>Conférence</option><option>Autre</option></select></div>
+            </div>
+            <div><label>Description</label><textarea id="eTxt"></textarea></div>
+            <button class="btn" onclick="publierEvt()" style="margin-top:10px">📅 Publier l'événement</button>
+            <hr class="s"/>
+            <h4>Événements programmés</h4>
+            <div id="aEvtList"></div>
+          </div>
+        </div>
+
+        <!-- Médias -->
+        <div class="admin-pane" data-pane="medias" style="display:none">
+          <div class="card">
+            <h4>Ajouter un média (photo / vidéo)</h4>
+            <div class="form-row">
+              <div><label>Type</label><select id="mdType"><option value="image">Photo</option><option value="video">Vidéo</option></select></div>
+              <div><label>Titre / légende</label><input type="text" id="mdLeg"/></div>
+            </div>
+            <div><label>URL du média</label><input type="url" id="mdUrl" placeholder="https://..."/></div>
+            <p class="muted" style="font-size:12px">Astuce : utilisez un service d'hébergement (Imgur, YouTube, Vimeo...) puis collez l'URL.</p>
+            <button class="btn" onclick="ajouterMedia()">📷 Ajouter au galerie</button>
+            <hr class="s"/>
+            <div id="aMediaList" class="gallery"></div>
+          </div>
+        </div>
+
+        <!-- Adhérents -->
+        <div class="admin-pane" data-pane="adh" style="display:none">
+          <div class="card">
+            <div class="row">
+              <h4 style="margin:0">📋 Liste des adhérents</h4>
+              <span class="right">
+                <button class="btn alt sm" onclick="window.print()">🖨️ Imprimer</button>
+                <button class="btn alt sm" onclick="exporterCSV('adherents')">⬇️ Exporter CSV</button>
+              </span>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="tbl" id="aAdhTable">
+              <thead><tr><th>N°</th><th>Nom</th><th>Tél</th><th>Région</th><th>Cercle</th><th>Commune</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- Dons -->
+        <div class="admin-pane" data-pane="dons" style="display:none">
+          <div class="card">
+            <div class="row">
+              <h4 style="margin:0">💛 Dons reçus</h4>
+              <span class="right"><button class="btn alt sm" onclick="exporterCSV('dons')">⬇️ Exporter CSV</button></span>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="tbl" id="aDonTable">
+              <thead><tr><th>Date</th><th>Donateur</th><th>Email</th><th>Montant</th><th>Devise</th><th>Mode</th><th>Statut</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="admin-pane" data-pane="msg" style="display:none">
+          <div class="card">
+            <h4>📨 Messages reçus via le formulaire de contact</h4>
+            <div id="aMsgList"></div>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="admin-pane" data-pane="nl" style="display:none">
+          <div class="card">
+            <div class="row">
+              <h4 style="margin:0">📬 Abonnés à la newsletter</h4>
+              <span class="right"><button class="btn alt sm" onclick="exporterCSV('newsletter')">⬇️ Exporter CSV</button></span>
+            </div>
+            <div style="overflow-x:auto;margin-top:10px"><table class="tbl" id="aNlTable">
+              <thead><tr><th>Date</th><th>Nom</th><th>Email</th><th></th></tr></thead><tbody></tbody>
+            </table></div>
+            <hr class="s"/>
+            <h4>📨 Envoyer un email à tous les abonnés</h4>
+            <div><label>Sujet</label><input type="text" id="nlSuj"/></div>
+            <div style="margin-top:8px"><label>Message</label><textarea id="nlTxt" style="min-height:140px"></textarea></div>
+            <button class="btn" onclick="envoyerNL()" style="margin-top:10px">📧 Préparer l'envoi</button>
+            <p class="muted" style="font-size:12px;margin-top:8px">Génère un lien <code>mailto:</code> pré-rempli avec tous les abonnés en CCi (à ouvrir dans votre client mail).</p>
+          </div>
+        </div>
+
+        <!-- Notifications push -->
+        <div class="admin-pane" data-pane="notif" style="display:none">
+          <div class="card">
+            <h4>🔔 Notifications navigateur</h4>
+            <p>Envoyez une notification à tous les visiteurs ayant autorisé les notifications sur leur appareil.</p>
+            <div><label>Titre</label><input type="text" id="ntTitre" placeholder="Ex: Nouvelle actualité ARM"/></div>
+            <div style="margin-top:8px"><label>Message</label><textarea id="ntTxt"></textarea></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" onclick="testerNotif()">🔔 Envoyer (test local)</button>
+              <button class="btn alt" onclick="demanderNotif()">🔓 Activer pour cet appareil</button>
+            </div>
+            <p class="muted" style="font-size:12px;margin-top:8px">Pour des notifications push à tous les utilisateurs même hors-ligne, activez Firebase Cloud Messaging (voir <code>firebase-config.js</code>).</p>
+          </div>
+        </div>
+
+        <!-- Paramètres -->
+        <div class="admin-pane" data-pane="param" style="display:none">
+          <div class="card">
+            <h4>⚙️ Paramètres généraux</h4>
+            <div class="form-row">
+              <div><label>Nom du mouvement</label><input type="text" id="pNom"/></div>
+              <div><label>Slogan / Devise</label><input type="text" id="pDev"/></div>
+            </div>
+            <div class="form-row">
+              <div><label>Téléphone Mobile Money</label><input type="text" id="pMM"/></div>
+              <div><label>RIB BMS</label><input type="text" id="pRIB"/></div>
+            </div>
+            <div class="form-row">
+              <div><label>Adresse siège</label><input type="text" id="pAdr"/></div>
+              <div><label>Email contact</label><input type="email" id="pMail"/></div>
+            </div>
+            <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer</button>
+            <hr class="s"/>
+            <h4>🔑 Sécurité</h4>
+            <div class="form-row">
+              <div><label>Nouveau mot de passe administrateur</label><input type="password" id="pPass1"/></div>
+              <div><label>Confirmer</label><input type="password" id="pPass2"/></div>
+            </div>
+            <button class="btn warn" onclick="changerMDP()">🔐 Changer le mot de passe</button>
+          </div>
+        </div>
+
+        <!-- Sauvegarde -->
+        <div class="admin-pane" data-pane="export" style="display:none">
+          <div class="card">
+            <h4>💾 Sauvegarde / Restauration</h4>
+            <p>Toutes les données du site (adhérents, actualités, événements, dons, messages, paramètres) sont stockées localement et peuvent être exportées en JSON pour archive ou migration.</p>
+            <button class="btn" onclick="exporterJSON()">⬇️ Exporter toutes les données (JSON)</button>
+            <hr class="s"/>
+            <label>Restaurer depuis un fichier JSON :</label>
+            <input type="file" id="restoreFile" accept="application/json"/>
+            <button class="btn alt" onclick="restaurerJSON()" style="margin-top:8px">📥 Restaurer</button>
+            <hr class="s"/>
+            <button class="btn warn" onclick="resetAll()">🗑️ Réinitialiser le site (effacer toutes les données)</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="ftin">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img src="logo.svg" style="width:40px"/><strong style="color:#fff">Alliance pour le Rassemblement Malien</strong></div>
+      <p style="font-size:13px">Mouvement apolitique, indépendant et citoyen.<br><em>Fraternité — Liberté — Égalité</em></p>
+    </div>
+    <div>
+      <h5>Contact</h5>
+      <p style="font-size:13px">Siège : Bamako, Sebenikoro<br>Rue 530, porte 245<br>Tél : +223 77 80 77 56</p>
+    </div>
+    <div>
+      <h5>Liens rapides</h5>
+      <p style="font-size:13px">
+        <a href="#" onclick="event.preventDefault();go('adhesion')">Adhérer</a><br>
+        <a href="#" onclick="event.preventDefault();go('dons')">Soutenir</a><br>
+        <a href="#" onclick="event.preventDefault();go('programme')">Programme</a><br>
+        <a href="#" onclick="event.preventDefault();go('contact')">Contact</a>
+      </p>
+    </div>
+    <div>
+      <h5>Application</h5>
+      <p style="font-size:13px">Application progressive (PWA) installable sur Android, iOS, Windows, Mac.<br>
+      <button class="btn sm gold" onclick="installerApp()">📲 Installer l'application</button></p>
+    </div>
+  </div>
+  <div class="copy">© <span id="yr"></span> ARM — Tous droits réservés. Site officiel du mouvement.</div>
+</footer>
+
+<button class="share-fab" onclick="partager()" title="Partager l'ARM">📤</button>
+
+<div class="install" id="installBanner">
+  <strong>📲 Installer ARM</strong>
+  <p style="font-size:13px;margin:6px 0">Ajoutez l'application ARM sur votre appareil pour un accès rapide.</p>
+  <button class="btn sm" onclick="installerApp()">Installer</button>
+  <button class="btn sm alt" onclick="document.getElementById('installBanner').classList.remove('show')">Plus tard</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close-x" onclick="fermerModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+<script src="https://meet.jit.si/external_api.js" defer></script>
+<script>
+/* ==================== DONNÉES GÉOGRAPHIQUES (intégrées en secours) ==================== */
+/* Si data.js n'a pas pu charger (ex: ouverture directe en file://), on utilise ces données. */
+if (typeof window.MALI_GEO === 'undefined' || !window.MALI_GEO || Object.keys(window.MALI_GEO).length === 0) {
+  window.MALI_GEO = {
+    "Kayes": {
+      "Kayes": ["Kayes","Bangassi","Colombiné","Diamou","Falémé","Goumera","Hawa Dembaya","Khouloum","Koussané","Liberté Dembaya","Logo","Maréna","Sadiola","Sahel","Samé Diomgoma","Ségala","Séro Diamanou","Somankidy","Sony","Tafacirga"],
+      "Bafoulabé": ["Bafoulabé","Bamafélé","Diakon","Diallan","Diokéli","Gounfan","Kontéla","Koundian","Mahina","Niambia","Oualia","Sidibéla","Tomora"],
+      "Diéma": ["Diéma","Béma","Diangounté Camara","Diéoura","Dioumara Koussata","Fassoudébé","Fatao","Gomitradougou","Grouméra","Guédébiné","Lakamané","Lambidou","Madiga Sacko","Sansankidé"],
+      "Kéniéba": ["Kéniéba","Baye","Dabia","Dialafara","Faléa","Faraba","Guénégoré","Kroukoto","Sagalo","Sitakily","Tomboronkoto"],
+      "Kita": ["Kita","Bendougouba","Boudofo","Bougaribaya","Badia","Djidian","Djougoun","Gadougou I","Gadougou II","Guémoukouraba","Kassaro","Kita Nord","Kita Ouest","Kobri","Kokofata","Koulou","Madina","Makano","Namala Guimbala","Saboula","Sagabari","Sébékoro","Sefeto Nord","Sefeto Ouest","Senko","Souransan","Toukoto","Tambaga"],
+      "Nioro": ["Nioro","Baniéré-Koré","Diabigué","Diarra","Diaye-Coura","Gavinané","Gogui","Guétéma","Kadiaba Kadiel","Korera-Koré","Nioro-Sahel","Nioro-Tougouné","Sandaré","Simbi","Troungoumbé","Yéréré","Youri"],
+      "Yélimané": ["Yélimané","Diafounou Diongaga","Diafounou Gory","Fanga","Guidimé","Kirané Kaniaga","Konsiga","Krémis","Marékaffo","Soumpou","Tringa"]
+    },
+    "Koulikoro": {
+      "Koulikoro": ["Koulikoro","Méguétan","Doumba","Nyamina","Sirakorola","Tougouni"],
+      "Banamba": ["Banamba","Ben Kadi","Boron","Duguwolowula","Kiban","Madina Sacko","Sébété","Tobou","Touba"],
+      "Dioïla": ["Dioïla","Banco","Béléko","Binko","Bougoula","Degnekoro","Diédougou","Diouman","Dolendougou","Fana","Guegneka","Jékafo","Kaladougou","Kéméniaké","Kéréla","Kilidougou","Massigui","Madina","Niantjila","Nangola","N'Garadougou","Nginian","Sangarébougou","Tédié","Tinké","Wacoro","Wolodo","Wouroula","Zan Coulibaly"],
+      "Kangaba": ["Kangaba","Balan-Bakama","Benkadi","Karan","Kéniéro","Maramandougou","Minidian","Naréna","Niagadina","Nouga","Séléfougou","Sobara"],
+      "Kati": ["Kati","Baguineda","Bancoumana","Bossofala","Bougoula","Dialakoroba","Diago","Dialakorodji","Diédougou","Dio Gare","Doubabougou","Kalabancoro","Kambila","Kourouba","Mandé","Mountougoula","N'Gabacoro Droit","N'Golobougou","Nossombougou","Ouéléssébougou","Safo","Sangarébougou","Sanankoroba","Sébécoro","Siby","Tiakadougou-Dialakoro","Tioribougou","Yélékébougou"],
+      "Kolokani": ["Kolokani","Didiéni","Guihoyo","Massantola","Nonkon","Nossombougou","Ouolodo","Sébécoro","Tioribougou"],
+      "Nara": ["Nara","Allahina","Dabo","Dilly","Dogofri","Fallou","Guénéibé","Guiré","Koronga","Niamana"]
+    },
+    "Sikasso": {
+      "Sikasso": ["Sikasso","Benkadi","Blendio","Dembela","Dialakoro","Dioumaténé","Doumanaba","Fama","Farakala","Finkolo","Gongasso","Kabarasso","Kaboila","Kafouziela","Kapala","Kapolondougou","Kignan","Kléla","Kolokoba","Kouoro","Kourouma","Lobougoula","Miniko","Misseni","Natien","Niéna","Nongo-Souala","Pimperna","Sanzana","Sokourani-Missirikoro","Tella","Wateni","Zaniéna","Zangaradougou"],
+      "Bougouni": ["Bougouni","Bladié","Danou","Débélin","Défina","Dogo","Domba","Faradiélé","Faragouaran","Garalo","Kéléya","Kokélé","Koumantou","Kouroulamini","Méridiéla","Ouroun","Sanso","Sibirila","Syen","Tiémala-Banimonotié","Wola","Yinindougou","Yiridougou","Zantiebougou"],
+      "Kadiolo": ["Kadiolo","Diou","Dioumaténé","Fourou","Kaï","Lobougoula","Loulouni","Misseni","Nimbougou","Sokoura","Tousseguela","Zegoua"],
+      "Kolondiéba": ["Kolondiéba","Bougoula","Farako","Fakola","Kébila","Kolosso","Mena","Ngolodiana","Tiongui","Tousséguéla"],
+      "Koutiala": ["Koutiala","Diédougou","Diouradougou","Fakolo","Gouadji-Kao","Karangana","Kapala","Konina","Konseguela","Logouana","M'pèssoba","Miena","Molobala","N'Goutjina","N'Tossoni","Nampé","Nafanga","Niantaga","Sincina","Songoua","Songo","Tao","Yognogo","Zanférébougou","Zangasso","Zébala","Bobola"],
+      "Yanfolila": ["Yanfolila","Baya","Bolo-Fouta","Djallon-Foula","Djirilan","Gouanan","Gouandiaka","Koussan","Sankaran","Séré-Moussa-Ani-Samou","Tagandougou","Wassoulou-Ballé","Yallankoro-Soloba"],
+      "Yorosso": ["Yorosso","Boura","Karangasso","Kiffosso","Koumbia","Koury","Mahou","Mèna","Ouatialy"]
+    },
+    "Ségou": {
+      "Ségou": ["Ségou","Baguindadougou","Bellen","Boussin","Cinzana","Diédougou","Diganidougou","Dioro","Dougabougou","Farako","Farakou Massa","Fatiné","Kamiandougou","Katiena","Konodimini","Markala","Massala","N'Gara","N'Koumandougou","Pelengana","Sakoiba","Saminé","Sansanding","Sébougou","Sibila","Souba","Togou"],
+      "Baraouéli": ["Baraouéli","Boidié","Dougouolo","Gouendo","Kalaké","Konobougou","N'Gassola","Sanando","Somo","Tamani","Tessit"],
+      "Bla": ["Bla","Béguéné","Diaramana","Diéna","Dougouolo","Falo","Fani","Kazangasso","Korodougou","Koulandougou","Niala","N'Goa","Samabogo","Somasso","Touna","Yangasso"],
+      "Macina": ["Macina","Boky-Wéré","Folomana","Kokry","Kolongo","Kokouana","Matomo","Monimpébougou","Saloba","Souleye","Tongué"],
+      "Niono": ["Niono","Diabaly","Dogofry","Mariko","Pogo","Sirifila-Boundi","Sokolo","Toridaga-Ko","Yéréré"],
+      "San": ["San","Diéli","Dah","Fion","Karaba","Kassorola","Kava","Kaniegué","Moribila","Niamana","Nimbougou","N'Gourala","N'Torosso","Ouolon","Siadougou","Somo","Sourountouna","Sy","Téné","Tiénéguéboué","Tourou","Wakoro"],
+      "Tominian": ["Tominian","Bénéna","Diora","Fangasso","Koula","Lanfiala","Mafouné","Mandiakuy","Ouan","Sanékuy","Timissa","Touba","Yasso"]
+    },
+    "Mopti": {
+      "Mopti": ["Mopti","Bassirou","Borondougou","Dialloubé","Fatoma","Kounari","Konna","Korombana","Kubaye","Ouroubé Doudé","Sasalbé","Sio","Socoura"],
+      "Bandiagara": ["Bandiagara","Bara Sara","Borko","Dandoli","Diamnati","Doucombo","Dourou","Kani-Bonzon","Kendié","Lowol-Guéou","Métoumou","Ondougou","Ouo","Pignari","Pignari Bana","Sangha","Ségué","Soroli","Tédié","Timniri","Wadouba"],
+      "Bankass": ["Bankass","Baye","Diallassagou","Dimbal Habbé","Kani-Bonzon","Koulogon Habé","Lessagou","Ouenkoro","Segué","Sokoura","Soubala","Tori"],
+      "Djenné": ["Djenné","Dandougou Fakala","Derary","Fakala","Femaye","Kewa","Madiama","Néma Badenyakafo","Niansanari","Ouro Ali","Pondori","Togué Mourari"],
+      "Douentza": ["Douentza","Dallah","Dangol-Boré","Débéré","Dianwely","Djaptodji","Gandamia","Haïré","Hombori","Kérena","Koubewel Koundia","Mondoro","Pétaka","Tédié","Tilembéya"],
+      "Koro": ["Koro","Bamba","Barapireli","Bondo","Diankabou","Dinangourou","Diougani","Dougoutène I","Dougoutène II","Kassa","Koporo Pen","Koporokendié-Na","Madougou","Pel-Maoudé","Pomorododiou","Yoro","Youdiou"],
+      "Ténenkou": ["Ténenkou","Diafarabé","Diaka","Diondiori","Karéri","Ouro Ardo","Ouro Guire","Sougoulbé","Toggéré-Coumbé","Togoro Kotia","Tougoumbéré"],
+      "Youwarou": ["Youwarou","Bimbéré Tama","Déboye","Dirma","Dogo","Farimaké","N'Dodjiga","Ouro Modi"]
+    },
+    "Tombouctou": {
+      "Tombouctou": ["Tombouctou","Alafia","Ber","Bourem-Inaly","Lafia","Salam"],
+      "Diré": ["Diré","Arham","Bingadougou","Binga","Bourem-Sidi-Amar","Dangha","Garbacoura","Haïbongo","Kirchamba","Kondi","Sareyamou","Tindirma","Tienkour","Tonka"],
+      "Goundam": ["Goundam","Adarmalane","Alzounoub","Bintagoungou","Doukouria","Douékiré","Essakane","Gargando","Issa Béri","Kaneye","M'Bouna","Razelma","Tonka","Télé","Tilemsi","Tin Aïcha"],
+      "Gourma-Rharous": ["Gourma-Rharous","Bambara-Maoudé","Banikane","Gossi","Hamzakoma","Inadiatafane","Ouinerden","Rharous","Séréré"],
+      "Niafunké": ["Niafunké","Banikane Narhawa","Dianké","Fittouga","Koumaïra","Léré","N'Gorkou","N'Gouma","Saraféré","Soboundou","Soumpi"]
+    },
+    "Gao": {
+      "Gao": ["Gao","Anchawadj","Gabero","Gounzoureye","N'Tillit","Sony Aliber","Tilemsi","Tin-Hama"],
+      "Ansongo": ["Ansongo","Bara","Bourra","Ouattagouna","Talataye","Téssit","Tin Hamma"],
+      "Bourem": ["Bourem","Bamba","Taboye","Téméra"],
+      "Ménaka": ["Ménaka","Alata","Andéramboukane","Inékar","Tidermène"]
+    },
+    "Kidal": {
+      "Kidal": ["Kidal","Anéfis","Essouk"],
+      "Abeibara": ["Abeibara","Boghassa","Tinzawatène"],
+      "Tessalit": ["Tessalit","Adjelhoc","Timtaghène"],
+      "Tin-Essako": ["Tin-Essako","Intadjedite"]
+    },
+    "Bamako (District)": {
+      "Commune I": ["Banconi","Boulkassoumbougou","Djelibougou","Doumanzana","Fadjiguila","Korofina Nord","Korofina Sud","Sikoroni","Sotuba"],
+      "Commune II": ["Bagadadji","Bakaribougou","Bougouba","Bozola","Hippodrome","Médina-Coura","Missira","Niaréla","Quinzambougou","TSF","Zone Industrielle"],
+      "Commune III": ["Bamako-Coura","Centre Commercial","Dar-Salam","Dravéla","Koulouba","N'Tomikorobougou","Ouolofobougou","Point G","Sogonafing"],
+      "Commune IV": ["Djicoroni-Para","Hamdallaye","Lafiabougou","Lassa","Sebenikoro","Taliko","Sibiribougou","Kalabambougou"],
+      "Commune V": ["Badalabougou","Baco-Djicoroni","Daoudabougou","Garantiguibougou","Kalaban-Coura","Quartier Mali","Sabalibougou","Sema","Torokorobougou"],
+      "Commune VI": ["Banankabougou","Dianéguéla","Faladié","Magnambougou","Missabougou","Niamakoro","Sénou","Sirakoro Méguétana","Sogoniko","Yirimadio"]
+    }
+  };
+}
+if (typeof window.ARM_PROGRAMME === 'undefined' || !window.ARM_PROGRAMME) {
+  window.ARM_PROGRAMME = "PROGRAMME OFFICIEL DE L'ALLIANCE POUR LE RASSEMBLEMENT MALIEN (ARM)\n\nDevise : Fraternité — Liberté — Égalité\n\nL'Alliance pour le Rassemblement Malien (ARM) est un mouvement de soutien apolitique, indépendant et citoyen, voué à promouvoir les valeurs de solidarité, d'unité et de développement du Mali.\n\nI. NOTRE VISION\nBâtir un Mali uni, fraternel, prospère et souverain, où chaque citoyenne et chaque citoyen — du plus humble village aux grandes villes — bénéficie de la même dignité, des mêmes droits et des mêmes opportunités.\n\nII. NOS VALEURS FONDATRICES\n- Fraternité : tisser des liens entre toutes les communautés du Mali et de la diaspora.\n- Liberté : défendre les libertés individuelles, d'expression, d'entreprendre et de conscience.\n- Égalité : garantir l'égalité de traitement, de chance et d'accès aux services publics.\n\nIII. AXES PRIORITAIRES\n1. ÉDUCATION ET JEUNESSE — écoles dans toutes les régions, bourses, formation professionnelle.\n2. SANTÉ POUR TOUS — centres de santé communautaires, couverture sanitaire universelle.\n3. ÉCONOMIE ET EMPLOI — entrepreneurs, agriculture moderne, artisanat et PME.\n4. SÉCURITÉ ET COHÉSION NATIONALE — dialogue inter-communautaire, réconciliation.\n5. INFRASTRUCTURES — routes, eau, électricité, internet partout.\n6. DIASPORA ET RAYONNEMENT INTERNATIONAL.\n7. GOUVERNANCE ET TRANSPARENCE — lutte contre la corruption, numérisation.\n\nIV. NOS ENGAGEMENTS CITOYENS\n- Campagnes de sensibilisation dans toutes les régions.\n- Réunions de proximité avec les militants par quartier.\n- Mobilisation lors des urgences nationales.\n- Soutien financier transparent et traçable.\n\nSiège : Bamako, Sebenikoro, rue 530, porte 245 — Mali.";
+}
+
+/* ==================== STORE ==================== */
+const STORE_KEY = 'arm_app_v1';
+const DEFAULT = {
+  cfg: {
+    titre: "Ensemble pour un Mali uni, fraternel et prospère",
+    lead: "L'Alliance pour le Rassemblement Malien (ARM) est un mouvement apolitique, indépendant et citoyen, voué à promouvoir les valeurs de solidarité, d'unité et de développement de notre cher Mali. Rejoignez-nous, soutenez-nous, agissons ensemble.",
+    nom: "Alliance pour le Rassemblement Malien",
+    devise: "Fraternité — Liberté — Égalité",
+    mm: "+223 77 80 77 56",
+    rib: "ML10201001001875706501",
+    adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
+    mail: "contact@arm-mali.org"
+  },
+  programme: window.ARM_PROGRAMME || "",
+  bureau: [
+    { id:'b1', nom:"Lassine Diakité", fonc:"Président", prof:"Entrepreneur",
+      adr:"Avenida Castilla la Mancha 122, Yuncos, Toledo, Espagne", tel:"+34 632 60 71 01", mail:"", img:"" },
+    { id:'b2', nom:"Dadou Sangaré", fonc:"Premier Vice-Président", prof:"",
+      adr:"Milan, Italie", tel:"", mail:"", img:"" },
+    { id:'b3', nom:"Oumar Keita", fonc:"Deuxième Vice-Président", prof:"Enseignant",
+      adr:"Koutiala, Mali", tel:"+223 76 30 48 69", mail:"", img:"" },
+    { id:'b4', nom:"Karifa Keita", fonc:"Secrétaire Général", prof:"Fonctionnaire d'État",
+      adr:"Bamako, Mali", tel:"", mail:"", img:"" },
+    { id:'b5', nom:"Modibo Keita", fonc:"Secrétaire Administratif", prof:"Gestionnaire",
+      adr:"Bamako, Sebenikoro, Mali", tel:"", mail:"", img:"" },
+    { id:'b6', nom:"Sokona Keita", fonc:"Trésorière", prof:"Sage-femme",
+      adr:"Bamako, Sebenikoro, Mali", tel:"+223 75 17 99 20", mail:"", img:"" }
+  ],
+  actu: [], evt: [], medias: [], adh: [], dons: [], msgs: [], chat: [], newsletter: [],
+  auth: { user: 'bouadiakite', pass: 'boua1985' },
+  seq: 1
+};
+function load(){
+  try{ const r = localStorage.getItem(STORE_KEY); if(r) return JSON.parse(r); }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); bc.postMessage('refresh'); }
+let state = load();
+// migration: ensure all keys exist
+for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
+
+/* ==================== ROUTING ==================== */
+function go(p){
+  document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('nav.menu button').forEach(b=>b.classList.toggle('active', b.dataset.page===p));
+  document.getElementById('menu').classList.remove('open');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
+  if(p==='admin' && state.auth.logged) showDash();
+}
+document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
+window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(h) go(h); });
+
+/* ==================== TOAST / MODAL ==================== */
+function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'),2400); }
+function modal(html){ document.getElementById('modalBody').innerHTML=html; document.getElementById('modal').classList.add('open'); }
+function fermerModal(){ document.getElementById('modal').classList.remove('open'); }
+
+/* ==================== BROADCAST CHANNEL (sync entre onglets) ==================== */
+const bc = new BroadcastChannel('arm_sync');
+bc.onmessage = ()=>{ state = load(); renderAll(); };
+
+/* ==================== RENDU ==================== */
+function fmtDate(s){ if(!s) return ''; try{ const d=new Date(s); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}); }catch(e){ return s; } }
+function fmtDT(s){ if(!s) return ''; try{ const d=new Date(s); return d.toLocaleString('fr-FR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return s; } }
+function escape(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nl2br(s){ return escape(s).replace(/\n/g,'<br/>'); }
+function initials(n){ return (n||'').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()||'A'; }
+
+function renderAccueil(){
+  document.getElementById('heroTitle').textContent = state.cfg.titre;
+  document.getElementById('heroLead').textContent  = state.cfg.lead;
+  document.getElementById('kpi-adh').textContent = state.adh.length;
+  document.getElementById('kpi-act').textContent = state.actu.length;
+  document.getElementById('kpi-evt').textContent = state.evt.filter(e=>!e.date || new Date(e.date)>=new Date()).length;
+  const total = state.dons.filter(d=>d.devise==='XOF').reduce((s,d)=>s+(+d.montant||0),0);
+  document.getElementById('kpi-don').textContent = total.toLocaleString('fr-FR')+' FCFA';
+
+  const lastA = [...state.actu].sort((a,b)=>b.date-a.date)[0];
+  document.getElementById('home-news').innerHTML = lastA
+    ? `<span class="tag v">${escape(lastA.cat)}</span><h5 style="margin:6px 0">${escape(lastA.titre)}</h5><div class="meta">${fmtDate(lastA.date)}</div><p>${nl2br((lastA.txt||'').slice(0,200))}${(lastA.txt||'').length>200?'…':''}</p>`
+    : '<p class="muted">Aucune actualité publiée pour le moment.</p>';
+
+  const upc = [...state.evt].filter(e=>!e.date || new Date(e.date)>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+  document.getElementById('home-evt').innerHTML = upc
+    ? `<span class="tag j">${escape(upc.type||'Événement')}</span><h5 style="margin:6px 0">${escape(upc.titre)}</h5><div class="meta">${fmtDT(upc.date)} — ${escape(upc.lieu||'')}</div><p>${nl2br((upc.txt||'').slice(0,180))}${(upc.txt||'').length>180?'…':''}</p>`
+    : '<p class="muted">Aucun événement programmé.</p>';
+
+  document.getElementById('home-prog').innerHTML = nl2br((state.programme||'').slice(0,800)) +
+    '<div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,#fff)"></div>';
+}
+
+function renderProgramme(){ document.getElementById('prog-content').innerHTML = nl2br(state.programme||''); }
+
+function renderBureau(){
+  document.getElementById('membres-count').textContent = state.bureau.length+' membres';
+  document.getElementById('membres-list').innerHTML = state.bureau.map(m=>`
+    <div class="card">
+      <div class="member">
+        ${m.img ? `<img src="${escape(m.img)}" class="avatar" style="object-fit:cover"/>` : `<div class="avatar">${initials(m.nom)}</div>`}
+        <div>
+          <div style="font-weight:700;color:var(--vert-d);font-size:17px">${escape(m.nom)}</div>
+          <div style="color:var(--rouge);font-weight:600">${escape(m.fonc)}</div>
+          ${m.prof?`<div class="muted" style="font-size:13px">${escape(m.prof)}</div>`:''}
+        </div>
+      </div>
+      <hr class="s"/>
+      ${m.adr?`<div>📍 ${escape(m.adr)}</div>`:''}
+      ${m.tel?`<div>📞 <a href="tel:${escape(m.tel)}">${escape(m.tel)}</a></div>`:''}
+      ${m.mail?`<div>📧 <a href="mailto:${escape(m.mail)}">${escape(m.mail)}</a></div>`:''}
+    </div>`).join('');
+}
+
+function renderActu(){
+  const list = [...state.actu].sort((a,b)=>b.date-a.date);
+  document.getElementById('news-list').innerHTML = list.length ? list.map(a=>`
+    <div class="card">
+      <span class="tag v">${escape(a.cat||'Communiqué')}</span>
+      <h4 style="margin-top:8px">${escape(a.titre)}</h4>
+      <div class="meta">📅 ${fmtDate(a.date)}</div>
+      ${a.img?`<img src="${escape(a.img)}" style="border-radius:10px;margin:8px 0"/>`:''}
+      <div>${nl2br(a.txt||'')}</div>
+    </div>`).join('') : '<p class="muted">Aucune actualité publiée.</p>';
+}
+
+function renderEvt(){
+  const list = [...state.evt].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+  document.getElementById('evt-list').innerHTML = list.length ? list.map(e=>{
+    const past = e.date && new Date(e.date)<new Date();
+    return `<div class="card" ${past?'style="opacity:.7"':''}>
+      <span class="tag ${past?'r':'j'}">${past?'Passé':escape(e.type||'Événement')}</span>
+      <h4 style="margin-top:8px">${escape(e.titre)}</h4>
+      <div class="meta">🕒 ${fmtDT(e.date)}${e.lieu?' · 📍 '+escape(e.lieu):''}</div>
+      <div>${nl2br(e.txt||'')}</div>
+    </div>`;
+  }).join('') : '<p class="muted">Aucun événement programmé.</p>';
+}
+
+function renderMedias(){
+  document.getElementById('media-list').innerHTML = state.medias.length ? state.medias.map(m=>`
+    <div class="item">
+      ${m.type==='video' ? (m.url.includes('youtube.com')||m.url.includes('youtu.be')||m.url.includes('vimeo.com')
+          ? `<iframe src="${escape(m.url.replace('watch?v=','embed/'))}" style="width:100%;height:140px;border:0" allowfullscreen></iframe>`
+          : `<video src="${escape(m.url)}" controls></video>`)
+        : `<img src="${escape(m.url)}" alt=""/>`}
+      <div class="cap">${escape(m.leg||'')}</div>
+    </div>`).join('') : '<p class="muted">Aucun média ajouté.</p>';
+}
+
+function renderAdh(){
+  document.getElementById('adh-count').textContent = state.adh.length+' adhérents';
+  const q = (document.getElementById('adhSearch').value||'').toLowerCase();
+  const reg = document.getElementById('adhFilterRegion').value;
+  const filt = state.adh.filter(a=>{
+    if(reg && a.region!==reg) return false;
+    if(!q) return true;
+    return [a.num,a.nom,a.prenom,a.tel,a.region,a.cercle,a.commune].join(' ').toLowerCase().includes(q);
+  });
+  document.querySelector('#adhTable tbody').innerHTML = filt.map(a=>`<tr>
+    <td><strong>${escape(a.num)}</strong></td>
+    <td>${escape((a.prenom||'')+' '+a.nom)}</td>
+    <td>${escape(a.region||'')}</td><td>${escape(a.cercle||'')}</td><td>${escape(a.commune||'')}</td>
+    <td>${escape(a.tel||'')}</td><td>${fmtDate(a.date)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted center">Aucun adhérent</td></tr>';
+}
+
+function renderChat(){
+  const c = document.getElementById('chatMsgs');
+  const myName = document.getElementById('chatName').value;
+  c.innerHTML = state.chat.slice(-200).map(m=>`
+    <div class="msg ${m.who===myName?'me':''}">
+      <div class="who">${escape(m.who||'Anonyme')}</div>
+      <div>${nl2br(m.txt)}</div>
+      <div class="when">${fmtDT(m.t)}</div>
+    </div>`).join('');
+  c.scrollTop = c.scrollHeight;
+}
+
+function renderAll(){
+  renderAccueil();
+  renderProgramme();
+  renderBureau();
+  renderActu();
+  renderEvt();
+  renderMedias();
+  renderAdh();
+  renderChat();
+  if(state.auth.logged) renderAdmin();
+}
+
+/* ==================== GÉO ==================== */
+function popRegions(sel, all=false){
+  const e=document.getElementById(sel);
+  const cur=e.value;
+  e.innerHTML = (all?'<option value="">Toutes régions</option>':'<option value="">— Choisir —</option>') +
+    Object.keys(MALI_GEO).map(r=>`<option ${cur===r?'selected':''}>${r}</option>`).join('');
+}
+function majCercles(p){
+  const r = document.getElementById(p+'Region').value;
+  const sel = document.getElementById(p+'Cercle');
+  sel.innerHTML = '<option value="">— Choisir —</option>';
+  if(MALI_GEO[r]) Object.keys(MALI_GEO[r]).forEach(c=>sel.innerHTML+=`<option>${c}</option>`);
+  document.getElementById(p+'Commune').innerHTML='<option value="">— Choisir —</option>';
+}
+function majCommunes(p){
+  const r = document.getElementById(p+'Region').value;
+  const c = document.getElementById(p+'Cercle').value;
+  const sel = document.getElementById(p+'Commune');
+  sel.innerHTML='<option value="">— Choisir —</option>';
+  if(MALI_GEO[r] && MALI_GEO[r][c]) MALI_GEO[r][c].forEach(co=>sel.innerHTML+=`<option>${co}</option>`);
+}
+
+/* ==================== ADHÉSION ==================== */
+function soumettreAdhesion(){
+  if(!document.getElementById('adhCharte').checked){ toast('⚠️ Veuillez accepter la charte'); return; }
+  const num = 'ARM-'+(new Date().getFullYear())+'-'+String(state.adh.length+1).padStart(5,'0');
+  const a = {
+    num, date: Date.now(),
+    nom: val('adhNom'), prenom: val('adhPrenom'), ddn: val('adhDDN'), sexe: val('adhSexe'),
+    prof: val('adhProf'), tel: val('adhTel'), email: val('adhEmail'),
+    region: val('adhRegion'), cercle: val('adhCercle'), commune: val('adhCommune'),
+    quartier: val('adhQuartier'), pays: val('adhPays'), motivation: val('adhMot')
+  };
+  state.adh.push(a); save();
+  notifierLocale('🎉 Nouvelle adhésion ARM', `${a.prenom} ${a.nom} — ${a.num}`);
+  modal(`<h3>🎉 Bienvenue dans l'ARM !</h3>
+    <p>Votre adhésion est confirmée. Voici votre numéro officiel d'adhérent :</p>
+    <div style="text-align:center;font-size:32px;font-weight:800;color:var(--vert-d);background:#f1faf3;padding:16px;border-radius:12px;border:2px dashed var(--vert);margin:14px 0">${a.num}</div>
+    <div style="display:flex;justify-content:center;margin:14px 0" id="cardPreview">${renderCarteHTML(a)}</div>
+    <p>Conservez précieusement votre carte. Elle vous sera demandée pour les assemblées et ressources réservées aux adhérents.</p>
+    <p><em>Fraternité — Liberté — Égalité</em></p>
+    <div class="row">
+      <button class="btn gold" onclick="telechargerCarte('${a.num}')">⬇️ Télécharger ma carte (PDF)</button>
+      <button class="btn alt" onclick="fermerModal()">Fermer</button>
+    </div>`);
+  document.getElementById('frmAdh').reset();
+  renderAll();
+}
+
+/* ==================== DONS ==================== */
+const PRESETS = { XOF:[1000,5000,10000,25000,50000,100000], EUR:[5,10,25,50,100,250],
+  USD:[5,10,25,50,100,250], MAD:[50,100,250,500,1000], GBP:[5,10,25,50,100,250], CAD:[5,10,25,50,100,250] };
+function majMontants(){
+  const d=document.getElementById('donDev').value;
+  const c=document.getElementById('donMontants');
+  c.innerHTML = PRESETS[d].map(m=>`<button type="button" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));this.classList.add('sel');document.getElementById('donLibre').value=${m}">${m.toLocaleString('fr-FR')} ${d}</button>`).join('');
+}
+function procederDon(){
+  const dev=val('donDev'), montant=+val('donLibre'), nom=val('donNom'), mail=val('donMail');
+  const pm=document.querySelector('input[name=pm]:checked').value;
+  if(!montant||montant<=0){ toast('⚠️ Veuillez saisir un montant'); return; }
+  const labelPM={visa:'Carte Visa/MC',orange:'Orange Money',moov:'Moov Money',bms:'Virement BMS'}[pm];
+  let info='';
+  if(pm==='visa') info=`<p>Vous allez être redirigé vers la passerelle de paiement sécurisée. <span class="muted">(Démo : intégrez Stripe / CinetPay / PayDunya)</span></p>`;
+  else if(pm==='orange'||pm==='moov') info=`<p>Pour finaliser votre don, envoyez <strong>${montant} ${dev}</strong> au numéro <strong>${state.cfg.mm}</strong> (${pm==='orange'?'Orange':'Moov'} Money) avec la mention « Don ARM ».</p>`;
+  else info=`<p>Effectuez votre virement vers le compte BMS :<br>RIB : <strong>${state.cfg.rib}</strong><br>Bénéficiaire : ARM</p>`;
+  const d = { date: Date.now(), nom, mail, montant, devise:dev, mode:pm, statut: pm==='visa'?'En cours':'En attente confirmation' };
+  state.dons.push(d); save();
+  modal(`<h3>💛 Merci pour votre soutien</h3>
+    <p>Don de <strong>${montant.toLocaleString('fr-FR')} ${dev}</strong> via <strong>${labelPM}</strong> enregistré.</p>
+    ${info}
+    <p>Un reçu officiel vous sera transmis par email après confirmation.</p>
+    <button class="btn" onclick="fermerModal()">Fermer</button>`);
+  renderAll();
+}
+function copier(t){ navigator.clipboard.writeText(t); toast('✓ Copié : '+t); }
+
+function telechargerRIB(){
+  // génère un PDF simple avec les infos du RIB officiel
+  const lines = [
+    '%PDF-1.4',
+    '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj',
+    '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj',
+    '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>endobj',
+  ];
+  const text = `BT /F1 20 Tf 60 780 Td (RIB OFFICIEL - ARM) Tj ET
+BT /F1 11 Tf 60 750 Td (Alliance pour le Rassemblement Malien) Tj ET
+BT /F1 11 Tf 60 730 Td (Siege: Bamako, Sebenikoro, rue 530, porte 245 - Mali) Tj ET
+BT /F1 14 Tf 60 690 Td (Banque: BMS-SA \\(Banque Malienne de Solidarite\\)) Tj ET
+BT /F1 12 Tf 60 660 Td (Beneficiaire: Alliance pour le Rassemblement Malien) Tj ET
+BT /F1 12 Tf 60 640 Td (Type de compte: Compte epargne) Tj ET
+BT /F1 16 Tf 60 600 Td (RIB: ${state.cfg.rib}) Tj ET
+BT /F1 11 Tf 60 560 Td (Mobile Money \\(Orange / Moov\\): ${state.cfg.mm}) Tj ET
+BT /F1 10 Tf 60 520 Td (Devise: Fraternite - Liberte - Egalite) Tj ET
+BT /F1 9 Tf 60 80 Td (Document genere automatiquement par l'application officielle ARM) Tj ET`;
+  const stream = `4 0 obj<</Length ${text.length}>>stream\n${text}\nendstream endobj\n`;
+  const font = `5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n`;
+  let body = lines.join('\n')+'\n'+stream+font;
+  let xref = 'xref\n0 6\n0000000000 65535 f \n';
+  let offsets=[]; let pos=0;
+  body.split('\n').forEach(l=>{ if(/^\d+\s+0\s+obj/.test(l)) offsets.push(pos); pos+=l.length+1; });
+  offsets.forEach(o=>xref+=String(o).padStart(10,'0')+' 00000 n \n');
+  const trailer = `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${body.length}\n%%EOF`;
+  const pdf = body+xref+trailer;
+  const blob = new Blob([pdf],{type:'application/pdf'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download='RIB-ARM-officiel.pdf'; a.click();
+  toast('📄 RIB officiel téléchargé');
+}
+
+/* ==================== CHAT ==================== */
+function envoyerMsg(){
+  const who = val('chatName')||'Anonyme';
+  const txt = val('chatText'); if(!txt.trim()) return;
+  state.chat.push({ who, txt, t: Date.now() });
+  if(state.chat.length>500) state.chat = state.chat.slice(-500);
+  save();
+  document.getElementById('chatText').value='';
+  renderChat();
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.activeElement.id==='chatText'){ envoyerMsg(); }
+});
+
+/* ==================== CONTACT ==================== */
+function envoyerContact(){
+  state.msgs.push({ date: Date.now(), nom: val('ctNom'), mail: val('ctMail'), suj: val('ctSuj'), txt: val('ctMsg'), lu:false });
+  save();
+  toast('✓ Message envoyé. Merci !');
+  document.querySelector('#page-contact form').reset();
+}
+
+/* ==================== VISIO (Jitsi) ==================== */
+let jitApi=null;
+function lancerVisio(){
+  const room = val('visioRoom')||'ARM-Mali-Officiel';
+  const name = val('visioName')||'Membre ARM';
+  document.getElementById('visioFrame').innerHTML='<div id="jit" style="height:560px;border-radius:12px;overflow:hidden"></div>';
+  if(jitApi){ try{ jitApi.dispose(); }catch(e){} }
+  if(typeof JitsiMeetExternalAPI === 'undefined'){
+    document.getElementById('visioFrame').innerHTML = `<iframe src="https://meet.jit.si/${encodeURIComponent(room)}#userInfo.displayName=%22${encodeURIComponent(name)}%22" style="width:100%;height:560px;border-radius:12px;border:0" allow="camera;microphone;display-capture;fullscreen"></iframe>`;
+    return;
+  }
+  jitApi = new JitsiMeetExternalAPI('meet.jit.si', { roomName: room, parentNode: document.getElementById('jit'), userInfo: { displayName: name } });
+}
+
+/* ==================== ADMIN ==================== */
+function loginAdmin(){
+  const u=val('admUser'), p=val('admPass');
+  if(u===state.auth.user && p===state.auth.pass){
+    state.auth.logged=true; save(); showDash();
+  } else { document.getElementById('admErr').style.display='block'; }
+}
+function logoutAdmin(){ state.auth.logged=false; save(); document.getElementById('adminLogin').style.display='block'; document.getElementById('adminDash').style.display='none'; }
+function showDash(){
+  document.getElementById('adminLogin').style.display='none';
+  document.getElementById('adminDash').style.display='block';
+  // hydrate champs paramètres
+  ['titre','lead'].forEach(k=>{ const el=document.getElementById('cfg'+k.charAt(0).toUpperCase()+k.slice(1)); if(el) el.value=state.cfg[k]||''; });
+  document.getElementById('cfgProg').value = state.programme||'';
+  document.getElementById('pNom').value = state.cfg.nom||'';
+  document.getElementById('pDev').value = state.cfg.devise||'';
+  document.getElementById('pMM').value = state.cfg.mm||'';
+  document.getElementById('pRIB').value = state.cfg.rib||'';
+  document.getElementById('pAdr').value = state.cfg.adresse||'';
+  document.getElementById('pMail').value = state.cfg.mail||'';
+  renderAdmin();
+}
+
+document.querySelectorAll('.admin-side button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.admin-side button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const k=b.dataset.adm;
+  document.querySelectorAll('.admin-pane').forEach(p=>p.style.display=p.dataset.pane===k?'block':'none');
+  if(k==='apercu') drawChart();
+});
+
+function renderAdmin(){
+  document.getElementById('aKpiAdh').textContent = state.adh.length;
+  document.getElementById('aKpiAct').textContent = state.actu.length;
+  document.getElementById('aKpiEvt').textContent = state.evt.length;
+  document.getElementById('aKpiDon').textContent = state.dons.length;
+  // Activité
+  const events = [
+    ...state.adh.map(a=>({t:a.date,txt:`👤 Nouvelle adhésion : ${a.prenom||''} ${a.nom} (${a.num})`})),
+    ...state.actu.map(a=>({t:a.date,txt:`📰 Actualité publiée : ${a.titre}`})),
+    ...state.evt.map(e=>({t:e.dateAdded||e.date,txt:`📅 Événement : ${e.titre}`})),
+    ...state.dons.map(d=>({t:d.date,txt:`💛 Don : ${d.montant} ${d.devise} (${d.mode})`})),
+    ...state.msgs.map(m=>({t:m.date,txt:`📨 Message de ${m.nom} : ${m.suj}`}))
+  ].sort((a,b)=>b.t-a.t).slice(0,15);
+  document.getElementById('aActivity').innerHTML = events.length ? events.map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="muted" style="font-size:12px">${fmtDT(e.t)}</span><br>${escape(e.txt)}</div>`).join('') : '<p class="muted">Aucune activité encore.</p>';
+  // Bureau admin
+  document.getElementById('aBureauList').innerHTML = state.bureau.map(m=>`
+    <div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+      <div class="avatar" style="width:48px;height:48px;font-size:16px">${initials(m.nom)}</div>
+      <div style="flex:1"><strong>${escape(m.nom)}</strong> — ${escape(m.fonc)}<br><span class="muted" style="font-size:12px">${escape(m.tel||'')} ${escape(m.adr||'')}</span></div>
+      <button class="btn sm alt" onclick="editMembre('${m.id}')">✏️</button>
+      <button class="btn sm warn" onclick="suppMembre('${m.id}')">🗑️</button>
+    </div>`).join('');
+  // Actu admin
+  document.getElementById('aActuList').innerHTML = state.actu.map(a=>`
+    <div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+      <span class="tag v">${escape(a.cat||'')}</span>
+      <strong style="margin-left:6px">${escape(a.titre)}</strong>
+      <div class="muted" style="font-size:12px">${fmtDate(a.date)}</div>
+      <button class="btn sm warn" onclick="suppActu('${a.id}')" style="margin-top:6px">🗑️ Supprimer</button>
+    </div>`).join('') || '<p class="muted">Aucune actualité</p>';
+  // Evt admin
+  document.getElementById('aEvtList').innerHTML = state.evt.map(e=>`
+    <div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+      <span class="tag j">${escape(e.type||'')}</span>
+      <strong style="margin-left:6px">${escape(e.titre)}</strong>
+      <div class="muted" style="font-size:12px">${fmtDT(e.date)} · ${escape(e.lieu||'')}</div>
+      <button class="btn sm warn" onclick="suppEvt('${e.id}')" style="margin-top:6px">🗑️ Supprimer</button>
+    </div>`).join('') || '<p class="muted">Aucun événement</p>';
+  // Médias admin
+  document.getElementById('aMediaList').innerHTML = state.medias.map(m=>`
+    <div class="item">
+      ${m.type==='video' ? (m.url.includes('youtube')||m.url.includes('vimeo') ? `<iframe src="${escape(m.url.replace('watch?v=','embed/'))}" style="width:100%;height:140px;border:0"></iframe>` : `<video src="${escape(m.url)}" controls></video>`) : `<img src="${escape(m.url)}"/>`}
+      <div class="cap">${escape(m.leg||'')} <button class="btn sm warn" onclick="suppMedia('${m.id}')">🗑️</button></div>
+    </div>`).join('') || '<p class="muted">Aucun média</p>';
+  // Adh admin
+  document.querySelector('#aAdhTable tbody').innerHTML = state.adh.map(a=>`
+    <tr><td><strong>${escape(a.num)}</strong></td><td>${escape((a.prenom||'')+' '+a.nom)}</td><td>${escape(a.tel||'')}</td>
+    <td>${escape(a.region||'')}</td><td>${escape(a.cercle||'')}</td><td>${escape(a.commune||'')}</td>
+    <td>${fmtDate(a.date)}</td><td>
+      <button class="btn sm" onclick="telechargerCarte('${a.num}')" title="Carte PDF">🆔</button>
+      <button class="btn sm warn" onclick="suppAdh('${a.num}')">🗑️</button>
+    </td></tr>`).join('') || '<tr><td colspan="8" class="muted center">Aucun adhérent</td></tr>';
+  // Dons admin
+  document.querySelector('#aDonTable tbody').innerHTML = state.dons.map((d,i)=>`
+    <tr><td>${fmtDate(d.date)}</td><td>${escape(d.nom||'-')}</td><td>${escape(d.mail||'-')}</td>
+    <td><strong>${(+d.montant).toLocaleString('fr-FR')}</strong></td><td>${escape(d.devise)}</td><td>${escape(d.mode)}</td>
+    <td><span class="tag ${d.statut==='Confirmé'?'v':'j'}">${escape(d.statut)}</span></td>
+    <td><button class="btn sm" onclick="confirmerDon(${i})">✓</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted center">Aucun don</td></tr>';
+  // Newsletter admin
+  const nlBody = document.querySelector('#aNlTable tbody');
+  if(nlBody) nlBody.innerHTML = state.newsletter.map((n,i)=>`<tr><td>${fmtDate(n.date)}</td><td>${escape(n.nom||'-')}</td><td>${escape(n.mail)}</td><td><button class="btn sm warn" onclick="suppNL(${i})">🗑️</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted center">Aucun abonné</td></tr>';
+  // Messages admin
+  document.getElementById('aMsgList').innerHTML = state.msgs.length ? state.msgs.slice().reverse().map((m,i)=>`
+    <div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;${m.lu?'opacity:.7':''}">
+      <div class="row"><strong>${escape(m.suj)}</strong>${!m.lu?'<span class="tag r">Nouveau</span>':''}<span class="muted right" style="font-size:12px">${fmtDate(m.date)}</span></div>
+      <div class="muted" style="font-size:12px">De : ${escape(m.nom)} &lt;${escape(m.mail)}&gt;</div>
+      <p>${nl2br(m.txt)}</p>
+      ${!m.lu?`<button class="btn sm" onclick="lireMsg(${state.msgs.length-1-i})">✓ Marquer lu</button>`:''}
+    </div>`).join('') : '<p class="muted">Aucun message reçu.</p>';
+}
+
+function val(id){ return (document.getElementById(id).value||'').trim(); }
+
+/* CRUD */
+function saveAccueil(){ state.cfg.titre=val('cfgTitre'); state.cfg.lead=val('cfgLead'); save(); toast('✓ Page d\'accueil mise à jour'); renderAll(); }
+function saveProg(){ state.programme = document.getElementById('cfgProg').value; save(); toast('✓ Programme publié'); renderAll(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); save(); toast('✓ Paramètres enregistrés'); renderAll(); }
+function changerMDP(){
+  if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
+  state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
+  document.getElementById('pPass1').value=''; document.getElementById('pPass2').value='';
+}
+let editingMb=null;
+function ajouterMembre(){
+  const m={ id: editingMb||('b'+(state.bureau.length+1)+Date.now()), nom:val('mNom'), fonc:val('mFonc'), prof:val('mProf'), adr:val('mAdr'), tel:val('mTel'), mail:val('mMail'), img:val('mImg') };
+  if(!m.nom||!m.fonc){ toast('⚠️ Nom et fonction requis'); return; }
+  if(editingMb){ const i=state.bureau.findIndex(x=>x.id===editingMb); if(i>=0) state.bureau[i]=m; editingMb=null; }
+  else state.bureau.push(m);
+  save(); toast('✓ Bureau mis à jour');
+  ['mNom','mFonc','mProf','mAdr','mTel','mMail','mImg'].forEach(k=>document.getElementById(k).value='');
+  renderAll();
+}
+function editMembre(id){
+  const m=state.bureau.find(x=>x.id===id); if(!m) return; editingMb=id;
+  document.getElementById('mNom').value=m.nom; document.getElementById('mFonc').value=m.fonc;
+  document.getElementById('mProf').value=m.prof||''; document.getElementById('mAdr').value=m.adr||'';
+  document.getElementById('mTel').value=m.tel||''; document.getElementById('mMail').value=m.mail||'';
+  document.getElementById('mImg').value=m.img||'';
+  toast('✏️ Édition : '+m.nom);
+}
+function suppMembre(id){ if(!confirm('Supprimer ce membre ?'))return; state.bureau=state.bureau.filter(x=>x.id!==id); save(); renderAll(); }
+function publierActu(){
+  const a={ id:'a'+Date.now(), date:Date.now(), titre:val('nTitre'), cat:val('nCat'), img:val('nImg'), txt:val('nTxt') };
+  if(!a.titre||!a.txt){ toast('⚠️ Titre et contenu requis'); return; }
+  state.actu.push(a); save(); toast('📢 Actualité publiée');
+  notifierLocale('📰 Nouvelle actualité ARM', a.titre);
+  ['nTitre','nImg','nTxt'].forEach(k=>document.getElementById(k).value='');
+  renderAll();
+}
+function suppActu(id){ if(!confirm('Supprimer ?'))return; state.actu=state.actu.filter(x=>x.id!==id); save(); renderAll(); }
+function publierEvt(){
+  const e={ id:'e'+Date.now(), dateAdded:Date.now(), titre:val('eTitre'), date:val('eDate'), lieu:val('eLieu'), type:val('eType'), txt:val('eTxt') };
+  if(!e.titre){ toast('⚠️ Titre requis'); return; }
+  state.evt.push(e); save(); toast('📅 Événement programmé');
+  notifierLocale('📅 Nouvel événement ARM', e.titre+' — '+(e.lieu||''));
+  ['eTitre','eDate','eLieu','eTxt'].forEach(k=>document.getElementById(k).value='');
+  renderAll();
+}
+function suppEvt(id){ if(!confirm('Supprimer ?'))return; state.evt=state.evt.filter(x=>x.id!==id); save(); renderAll(); }
+function ajouterMedia(){
+  const m={ id:'m'+Date.now(), type:val('mdType'), leg:val('mdLeg'), url:val('mdUrl') };
+  if(!m.url){ toast('⚠️ URL requise'); return; }
+  state.medias.push(m); save(); toast('📷 Média ajouté');
+  ['mdLeg','mdUrl'].forEach(k=>document.getElementById(k).value='');
+  renderAll();
+}
+function suppMedia(id){ if(!confirm('Supprimer ?'))return; state.medias=state.medias.filter(x=>x.id!==id); save(); renderAll(); }
+function suppAdh(num){ if(!confirm('Supprimer cet adhérent ?'))return; state.adh=state.adh.filter(a=>a.num!==num); save(); renderAll(); }
+function suppNL(i){ if(!confirm('Supprimer cet abonné ?'))return; state.newsletter.splice(i,1); save(); renderAll(); }
+function confirmerDon(i){ state.dons[i].statut='Confirmé'; save(); toast('✓ Don confirmé'); renderAll(); }
+function lireMsg(i){ state.msgs[i].lu=true; save(); renderAll(); }
+
+/* Export / Import */
+function exporterCSV(type){
+  let rows=[];
+  if(type==='adherents'){ rows=[['N°','Prénom','Nom','Téléphone','Email','Région','Cercle','Commune','Date'],
+    ...state.adh.map(a=>[a.num,a.prenom||'',a.nom,a.tel,a.email||'',a.region||'',a.cercle||'',a.commune||'',new Date(a.date).toISOString()])]; }
+  else if(type==='dons'){ rows=[['Date','Donateur','Email','Montant','Devise','Mode','Statut'],
+    ...state.dons.map(d=>[new Date(d.date).toISOString(),d.nom||'',d.mail||'',d.montant,d.devise,d.mode,d.statut])]; }
+  else if(type==='newsletter'){ rows=[['Date','Nom','Email'],
+    ...state.newsletter.map(n=>[new Date(n.date).toISOString(),n.nom||'',n.mail])]; }
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ARM-'+type+'-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
+function exporterJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ARM-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+}
+function restaurerJSON(){
+  const f = document.getElementById('restoreFile').files[0]; if(!f){ toast('⚠️ Choisir un fichier'); return; }
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const d=JSON.parse(r.result); state=d; save(); toast('✓ Données restaurées'); renderAll(); showDash(); }catch(e){ toast('⚠️ Fichier invalide'); } };
+  r.readAsText(f);
+}
+function resetAll(){ if(!confirm('⚠️ Effacer TOUTES les données ? Action irréversible.'))return; localStorage.removeItem(STORE_KEY); state=load(); save(); toast('🗑️ Site réinitialisé'); location.reload(); }
+
+/* Chart */
+let chartInst=null;
+function drawChart(){
+  if(typeof Chart === 'undefined') return setTimeout(drawChart,400);
+  const ctx = document.getElementById('chartAdh'); if(!ctx) return;
+  const days=[]; const counts=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); d.setHours(23,59,59,999);
+    days.push(d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}));
+    counts.push(state.adh.filter(a=>a.date<=d.getTime()).length);
+  }
+  if(chartInst) chartInst.destroy();
+  chartInst = new Chart(ctx,{ type:'line', data:{ labels:days, datasets:[{label:'Adhérents cumulés',data:counts,borderColor:'#14a44d',backgroundColor:'rgba(20,164,77,.15)',fill:true,tension:.35}]}, options:{responsive:true,plugins:{legend:{display:false}}} });
+}
+
+/* ==================== CARTE ADHÉRENT ==================== */
+function renderCarteHTML(a){
+  return `<div class="adh-card" id="adhCard">
+    <div class="h"><img src="logo.svg"/><div><strong>A.R.M</strong><small>Alliance pour le Rassemblement Malien</small></div></div>
+    <div class="num">${escape(a.num)}</div>
+    <div class="info">
+      <strong>${escape((a.prenom||'')+' '+a.nom)}</strong><br>
+      ${a.region?escape(a.region):''}${a.cercle?' · '+escape(a.cercle):''}<br>
+      ${a.commune?escape(a.commune):''}${a.quartier?' · '+escape(a.quartier):''}<br>
+      ${a.tel?'☎ '+escape(a.tel):''}
+    </div>
+    <div class="ft"><span>FRATERNITÉ • LIBERTÉ • ÉGALITÉ</span><span>${fmtDate(a.date)}</span></div>
+  </div>`;
+}
+function telechargerCarte(num){
+  const a = state.adh.find(x=>x.num===num); if(!a) return;
+  // PDF de carte d'adhérent (format paysage, taille carte de visite)
+  const lignes = [
+    'ALLIANCE POUR LE RASSEMBLEMENT MALIEN',
+    'Carte officielle d\'adherent',
+    '',
+    'Numero: '+a.num,
+    'Nom: '+(a.prenom||'')+' '+a.nom,
+    'Region: '+(a.region||'')+(a.cercle?' / '+a.cercle:''),
+    'Commune: '+(a.commune||'')+(a.quartier?' - '+a.quartier:''),
+    'Telephone: '+(a.tel||''),
+    'Email: '+(a.email||''),
+    'Date d\'adhesion: '+new Date(a.date).toLocaleDateString('fr-FR'),
+    '',
+    'FRATERNITE - LIBERTE - EGALITE',
+    'Siege: Bamako, Sebenikoro, rue 530, porte 245'
+  ];
+  let txt='';
+  lignes.forEach((l,i)=>{ const y=780-i*22; const sz = i===0?14:i===1?11:10;
+    txt += `BT /F1 ${sz} Tf 60 ${y} Td (${l.replace(/[()\\]/g,m=>'\\'+m)}) Tj ET\n`; });
+  const stream = `4 0 obj<</Length ${txt.length}>>stream\n${txt}endstream endobj\n`;
+  const head = `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>endobj\n`;
+  const font = `5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n`;
+  const body = head+stream+font;
+  let xref='xref\n0 6\n0000000000 65535 f \n', pos=0, offsets=[];
+  body.split('\n').forEach(l=>{ if(/^\d+\s+0\s+obj/.test(l)) offsets.push(pos); pos+=l.length+1; });
+  offsets.forEach(o=>xref+=String(o).padStart(10,'0')+' 00000 n \n');
+  const pdf = body+xref+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${body.length}\n%%EOF`;
+  const blob = new Blob([pdf],{type:'application/pdf'});
+  const dl = document.createElement('a'); dl.href=URL.createObjectURL(blob); dl.download='carte-adherent-'+a.num+'.pdf'; dl.click();
+  toast('🆔 Carte téléchargée');
+}
+
+/* ==================== PARTAGE ==================== */
+async function partager(){
+  const data = { title: 'A.R.M — Alliance pour le Rassemblement Malien',
+    text: 'Rejoignez le mouvement ARM : Fraternité, Liberté, Égalité. Pour un Mali uni et prospère.',
+    url: location.href };
+  if(navigator.share){ try{ await navigator.share(data); return; }catch(e){} }
+  modal(`<h3>📤 Partager l'ARM</h3>
+    <p>Aidez-nous à diffuser le mouvement :</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <a class="btn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(data.text+' '+data.url)}">💬 WhatsApp</a>
+      <a class="btn" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}">📘 Facebook</a>
+      <a class="btn" target="_blank" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(data.text)}&url=${encodeURIComponent(data.url)}">🐦 Twitter/X</a>
+      <a class="btn" target="_blank" href="https://t.me/share/url?url=${encodeURIComponent(data.url)}&text=${encodeURIComponent(data.text)}">✈️ Telegram</a>
+      <a class="btn" target="_blank" href="mailto:?subject=ARM&body=${encodeURIComponent(data.text+' '+data.url)}">📧 Email</a>
+    </div>
+    <hr class="s"/>
+    <label>Lien direct</label>
+    <input type="text" value="${data.url}" readonly onclick="this.select()"/>
+    <button class="btn alt sm" onclick="copier('${data.url}')" style="margin-top:8px">📋 Copier</button>`);
+}
+
+/* ==================== NEWSLETTER ==================== */
+function sInscrireNL(){
+  const m=val('nlMail'), n=val('nlNom');
+  if(state.newsletter.find(x=>x.mail===m)){ toast('Vous êtes déjà abonné(e)'); return; }
+  state.newsletter.push({ date: Date.now(), mail:m, nom:n });
+  save(); toast('✓ Merci ! Inscription confirmée.');
+  document.getElementById('nlMail').value=''; document.getElementById('nlNom').value='';
+}
+function envoyerNL(){
+  const suj=val('nlSuj'), txt=val('nlTxt');
+  if(!suj||!txt){ toast('⚠️ Sujet et message requis'); return; }
+  const mails = state.newsletter.map(x=>x.mail).join(',');
+  if(!mails){ toast('Aucun abonné'); return; }
+  location.href = `mailto:?bcc=${mails}&subject=${encodeURIComponent(suj)}&body=${encodeURIComponent(txt+'\n\n— ARM, Alliance pour le Rassemblement Malien')}`;
+}
+
+/* ==================== NOTIFICATIONS ==================== */
+function demanderNotif(){
+  if(!('Notification' in window)){ toast('⚠️ Notifications non supportées'); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){ toast('🔔 Notifications activées'); new Notification('ARM',{ body:'Vous êtes abonné aux notifications ARM.', icon:'logo.svg'}); }
+    else toast('Notifications refusées');
+  });
+}
+function notifierLocale(t,b){
+  if('Notification' in window && Notification.permission==='granted'){
+    try{ new Notification(t,{ body:b, icon:'logo.svg', badge:'logo.svg' }); }catch(e){}
+  }
+}
+function testerNotif(){
+  const t=val('ntTitre')||'Communiqué ARM', b=val('ntTxt')||'Message du mouvement';
+  if(Notification.permission!=='granted'){ demanderNotif(); return; }
+  notifierLocale(t,b); toast('🔔 Notification envoyée');
+}
+
+/* PWA install */
+let deferred=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred=e; document.getElementById('installBanner').classList.add('show'); });
+function installerApp(){
+  if(deferred){ deferred.prompt(); deferred.userChoice.then(()=>{ deferred=null; document.getElementById('installBanner').classList.remove('show'); }); }
+  else toast('ℹ️ Sur iOS : utilisez « Ajouter à l\'écran d\'accueil ». Sur Android Chrome : menu ⋮ > Installer.');
+}
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+/* Hooks de filtres */
+document.getElementById('adhSearch').addEventListener('input', renderAdh);
+document.getElementById('adhFilterRegion').addEventListener('change', renderAdh);
+document.getElementById('chatName').addEventListener('input', renderChat);
+
+/* Init */
+function init(){
+  popRegions('adhRegion');
+  popRegions('adhFilterRegion', true);
+  majMontants();
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  renderAll();
+  // hash routing on load
+  const h=location.hash.slice(1); if(h && document.getElementById('page-'+h)) go(h);
+}
+init();
+</script>
+</body>
+</html>
