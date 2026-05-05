@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /firebase-config.js
+
+Sitemap: https://mouve-arm.vercel.app/sitemap.xml
