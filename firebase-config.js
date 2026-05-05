@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyCdX0LlWQSt9SUMPJiej42dIWvYgjuCMtg",
+  apiKey: "AIzaSyCdX0LlWQSt9SUMPJIej42dIWvYgjuCMtg",
   authDomain: "arm-mali.firebaseapp.com",
   projectId: "arm-mali",
   storageBucket: "arm-mali.firebasestorage.app",
