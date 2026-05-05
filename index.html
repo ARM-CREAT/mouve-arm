@@ -950,7 +950,8 @@ function load(){
   return JSON.parse(JSON.stringify(DEFAULT));
 }
 function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); bc.postMessage('refresh'); }
-let state = load();
+var state = load();              // var → exposé sur window pour Firebase
+window.state = state;
 // migration: ensure all keys exist
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 
@@ -1583,5 +1584,9 @@ function init(){
 }
 init();
 </script>
+
+<!-- Branchement Firebase (synchronisation temps réel multi-appareils) -->
+<script type="module" src="firebase-config.js"></script>
+
 </body>
 </html>
