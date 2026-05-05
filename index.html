@@ -8,7 +8,55 @@
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" href="logo.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="logo.svg"/>
-<meta name="description" content="Mouvement de soutien à l'Alliance pour le Rassemblement Malien. Fraternité, Liberté, Égalité."/>
+<meta name="description" content="ARM — Alliance pour le Rassemblement Malien. Mouvement apolitique, indépendant et citoyen pour un Mali uni, fraternel et prospère. Adhérez, soutenez, agissez. Fraternité, Liberté, Égalité."/>
+<meta name="keywords" content="ARM, Alliance pour le Rassemblement Malien, Mali, parti politique Mali, mouvement citoyen Mali, adhésion ARM, diaspora malienne, Bamako, Sebenikoro, Lassine Diakité, mouvement Mali, soutien Mali, fraternité liberté égalité"/>
+<meta name="author" content="Alliance pour le Rassemblement Malien"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://mouve-arm.vercel.app/"/>
+
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="fr_FR"/>
+<meta property="og:url" content="https://mouve-arm.vercel.app/"/>
+<meta property="og:title" content="A.R.M — Alliance pour le Rassemblement Malien"/>
+<meta property="og:description" content="Mouvement apolitique, indépendant et citoyen. Pour un Mali uni, fraternel et prospère. Rejoignez l'ARM — Fraternité, Liberté, Égalité."/>
+<meta property="og:image" content="https://mouve-arm.vercel.app/logo.svg"/>
+<meta property="og:image:alt" content="Logo officiel ARM"/>
+<meta property="og:site_name" content="ARM Mali"/>
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="A.R.M — Alliance pour le Rassemblement Malien"/>
+<meta name="twitter:description" content="Mouvement apolitique, indépendant et citoyen. Rejoignez l'ARM pour un Mali uni — Fraternité, Liberté, Égalité."/>
+<meta name="twitter:image" content="https://mouve-arm.vercel.app/logo.svg"/>
+
+<!-- Données structurées Schema.org (organisation politique) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Alliance pour le Rassemblement Malien",
+  "alternateName": "ARM",
+  "url": "https://mouve-arm.vercel.app/",
+  "logo": "https://mouve-arm.vercel.app/logo.svg",
+  "slogan": "Fraternité, Liberté, Égalité",
+  "description": "Mouvement de soutien apolitique, indépendant et citoyen voué à promouvoir les valeurs de solidarité, d'unité et de développement du Mali.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Sebenikoro, rue 530, porte 245",
+    "addressLocality": "Bamako",
+    "addressCountry": "ML"
+  },
+  "contactPoint": [
+    { "@type": "ContactPoint", "telephone": "+22377807756", "contactType": "customer service", "areaServed": "ML", "availableLanguage": ["French","Bambara"] },
+    { "@type": "ContactPoint", "telephone": "+34632607101", "contactType": "president", "areaServed": "EU", "availableLanguage": ["French","Spanish"] }
+  ],
+  "sameAs": [
+    "https://mouve-arm.vercel.app"
+  ],
+  "founder": { "@type": "Person", "name": "Lassine Diakité" }
+}
+</script>
 <style>
 :root{
   --vert:#14a44d; --vert-d:#0a3d1f; --jaune:#f6d50f; --rouge:#ce1126;
@@ -770,6 +818,12 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
             <button class="btn alt" onclick="restaurerJSON()" style="margin-top:8px">📥 Restaurer</button>
             <hr class="s"/>
             <button class="btn warn" onclick="resetAll()">🗑️ Réinitialiser le site (effacer toutes les données)</button>
+            <hr class="s"/>
+            <h4>🔍 SEO — Référencement temps réel</h4>
+            <p class="muted" style="font-size:13px">Régénère le fichier <code>sitemap.xml</code> avec la date de modification actualisée (incluant vos dernières actualités et événements). Téléchargez-le, puis remplacez l'ancien sur GitHub.</p>
+            <button class="btn alt" onclick="regenererSitemap()">🗺️ Régénérer le sitemap.xml</button>
+            <button class="btn alt" onclick="pingIndexNow([SITE_URL+'/', SITE_URL+'/#actualites', SITE_URL+'/#evenements'])" style="margin-left:8px">📡 Notifier les moteurs de recherche</button>
+            <p class="muted" style="font-size:12px;margin-top:8px">Le ping est automatique à chaque publication d'actualité, événement ou média. Ce bouton sert à forcer une notification manuelle.</p>
           </div>
         </div>
 
@@ -1557,6 +1611,138 @@ function testerNotif(){
   if(Notification.permission!=='granted'){ demanderNotif(); return; }
   notifierLocale(t,b); toast('🔔 Notification envoyée');
 }
+
+/* ==================== SEO TEMPS RÉEL ==================== */
+/* IndexNow — notifie Bing/Yandex/Seznam (et indirectement Google) à chaque publication */
+const INDEXNOW_KEY = 'a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3';
+const SITE_URL     = 'https://mouve-arm.vercel.app';
+
+function pingIndexNow(urls){
+  if(!Array.isArray(urls)) urls=[urls];
+  // GET en mode no-cors → fonctionne malgré les restrictions CORS
+  urls.forEach(u=>{
+    const ping = `https://api.indexnow.org/IndexNow?url=${encodeURIComponent(u)}&key=${INDEXNOW_KEY}&keyLocation=${encodeURIComponent(SITE_URL+'/'+INDEXNOW_KEY+'.txt')}`;
+    try{ fetch(ping, { mode:'no-cors' }); }catch(e){}
+  });
+  // POST pour Bing/Yandex en parallèle
+  try{
+    fetch('https://api.indexnow.org/IndexNow', {
+      method:'POST', mode:'no-cors',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        host: 'mouve-arm.vercel.app',
+        key: INDEXNOW_KEY,
+        keyLocation: SITE_URL+'/'+INDEXNOW_KEY+'.txt',
+        urlList: urls
+      })
+    });
+  }catch(e){}
+  console.log('🔍 IndexNow ping envoyé pour', urls);
+}
+
+/* Injection dynamique du schema NewsArticle pour la dernière actualité */
+function injectArticleSchema(){
+  const old = document.getElementById('schemaActu'); if(old) old.remove();
+  if(!state.actu || state.actu.length===0) return;
+  const latest = [...state.actu].sort((a,b)=>(b.date||0)-(a.date||0))[0];
+  if(!latest) return;
+  const s = document.createElement('script');
+  s.type='application/ld+json'; s.id='schemaActu';
+  s.textContent = JSON.stringify({
+    "@context":"https://schema.org",
+    "@type":"NewsArticle",
+    "headline": latest.titre,
+    "datePublished": new Date(latest.date).toISOString(),
+    "dateModified": new Date(latest.date).toISOString(),
+    "author":{ "@type":"Organization","name":"Alliance pour le Rassemblement Malien" },
+    "publisher":{ "@type":"Organization","name":"ARM","logo":{ "@type":"ImageObject","url": SITE_URL+"/logo.svg" } },
+    "image": latest.img || SITE_URL+"/logo.svg",
+    "articleBody": (latest.txt||'').slice(0, 800),
+    "articleSection": latest.cat || "Communiqué",
+    "inLanguage":"fr-FR",
+    "url": SITE_URL+"/#actualites"
+  });
+  document.head.appendChild(s);
+}
+
+/* Schema Event pour les événements à venir */
+function injectEventSchema(){
+  document.querySelectorAll('script.schemaEvt').forEach(e=>e.remove());
+  const upcoming = (state.evt||[]).filter(e=>e.date && new Date(e.date)>=new Date()).slice(0,5);
+  upcoming.forEach(e=>{
+    const s = document.createElement('script');
+    s.type='application/ld+json'; s.className='schemaEvt';
+    s.textContent = JSON.stringify({
+      "@context":"https://schema.org",
+      "@type":"Event",
+      "name": e.titre,
+      "startDate": new Date(e.date).toISOString(),
+      "eventStatus":"https://schema.org/EventScheduled",
+      "eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
+      "location":{ "@type":"Place","name": e.lieu || "Mali", "address":{ "@type":"PostalAddress","addressCountry":"ML" } },
+      "description": e.txt || e.titre,
+      "organizer":{ "@type":"Organization","name":"Alliance pour le Rassemblement Malien","url": SITE_URL }
+    });
+    document.head.appendChild(s);
+  });
+}
+
+/* Régénération du sitemap.xml avec toutes les actualités/événements en cours */
+function regenererSitemap(){
+  const urls = [
+    { loc: SITE_URL+'/', priority: 1.0, changefreq:'daily' },
+    { loc: SITE_URL+'/#programme',   priority: 0.9, changefreq:'weekly' },
+    { loc: SITE_URL+'/#membres',     priority: 0.8, changefreq:'monthly' },
+    { loc: SITE_URL+'/#actualites',  priority: 0.9, changefreq:'daily' },
+    { loc: SITE_URL+'/#evenements',  priority: 0.9, changefreq:'daily' },
+    { loc: SITE_URL+'/#adhesion',    priority: 0.9, changefreq:'monthly' },
+    { loc: SITE_URL+'/#dons',        priority: 0.8, changefreq:'monthly' },
+    { loc: SITE_URL+'/#contact',     priority: 0.7, changefreq:'monthly' },
+    { loc: SITE_URL+'/#medias',      priority: 0.7, changefreq:'weekly' }
+  ];
+  // Prend la date la plus récente parmi les actualités/événements
+  const allDates = [...(state.actu||[]).map(a=>a.date), ...(state.evt||[]).map(e=>e.dateAdded||e.date)].filter(Boolean);
+  const lastMod = allDates.length ? new Date(Math.max(...allDates.map(d=>+new Date(d)))).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  urls.forEach(u=>{
+    xml += `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>\n`;
+  });
+  xml += `</urlset>\n`;
+  const blob = new Blob([xml], { type:'application/xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='sitemap.xml'; a.click();
+  toast('🗺️ Sitemap mis à jour téléchargé. Remplacez l\'ancien sur GitHub.');
+}
+
+/* Hook : pinger IndexNow quand admin publie une actualité ou un événement */
+const _publierActuOriginal = window.publierActu;
+window.publierActu = function(){
+  _publierActuOriginal && _publierActuOriginal();
+  injectArticleSchema();
+  pingIndexNow([SITE_URL+'/', SITE_URL+'/#actualites']);
+};
+const _publierEvtOriginal = window.publierEvt;
+window.publierEvt = function(){
+  _publierEvtOriginal && _publierEvtOriginal();
+  injectEventSchema();
+  pingIndexNow([SITE_URL+'/', SITE_URL+'/#evenements']);
+};
+const _ajouterMediaOriginal = window.ajouterMedia;
+window.ajouterMedia = function(){
+  _ajouterMediaOriginal && _ajouterMediaOriginal();
+  pingIndexNow([SITE_URL+'/#medias']);
+};
+const _saveProgOriginal = window.saveProg;
+window.saveProg = function(){
+  _saveProgOriginal && _saveProgOriginal();
+  pingIndexNow([SITE_URL+'/#programme']);
+};
+
+/* Re-injecte les schémas après chaque renderAll */
+const _renderAllOriginal = window.renderAll;
+window.renderAll = function(){
+  _renderAllOriginal && _renderAllOriginal();
+  try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
+};
 
 /* PWA install */
 let deferred=null;
