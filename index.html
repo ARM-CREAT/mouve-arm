@@ -693,27 +693,25 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
         <!-- Médias -->
         <div class="admin-pane" data-pane="medias" style="display:none">
           <div class="card">
-            <h4>Ajouter un média (photo / vidéo)</h4>
+            <h4>📷 Ajouter une photo ou vidéo</h4>
             <div class="form-row">
               <div><label>Type</label><select id="mdType"><option value="image">Photo</option><option value="video">Vidéo</option></select></div>
-              <div><label>Titre / légende</label><input type="text" id="mdLeg" placeholder="Ex: Réunion ARM 2026"/></div>
+              <div><label>Titre / légende (facultatif)</label><input type="text" id="mdLeg" placeholder="Ex: Réunion ARM 2026"/></div>
             </div>
 
-            <div style="background:#f1faf3;border:1px dashed var(--vert);padding:14px;border-radius:10px;margin-bottom:10px">
-              <label>📁 Choisir un fichier depuis votre appareil (recommandé)</label>
-              <input type="file" id="mdFile" accept="image/*,video/*" onchange="chargerFichierMedia()" style="margin-top:6px"/>
-              <p class="muted" style="font-size:12px;margin:6px 0 0">📷 Photos : redimensionnées automatiquement.<br>🎬 Vidéos : max 800 Ko (vidéos plus longues → utilisez YouTube/Vimeo ci-dessous).</p>
-              <div id="mdPreview" style="margin-top:10px"></div>
+            <div style="background:#f1faf3;border:2px dashed var(--vert);padding:18px;border-radius:12px;margin-bottom:10px;text-align:center">
+              <label style="display:block;margin-bottom:8px;font-size:15px">📁 Sélectionnez une photo ou une vidéo depuis votre appareil</label>
+              <input type="file" id="mdFile" accept="image/*,video/*" onchange="chargerFichierMedia()" style="display:block;margin:0 auto"/>
+              <p class="muted" style="font-size:12px;margin:10px 0 0">📷 Photos : redimensionnées automatiquement (toutes tailles acceptées)<br>🎬 Vidéos courtes : max 800 Ko</p>
+              <div id="mdPreview" style="margin-top:14px"></div>
             </div>
 
-            <details>
-              <summary style="cursor:pointer;color:var(--vert-d);font-weight:600">— OU coller une URL externe (YouTube, Vimeo, Imgur...)</summary>
-              <input type="text" id="mdUrl" placeholder="https://..." style="margin-top:8px"/>
-              <p class="muted" style="font-size:12px;margin-top:6px">Pour les vidéos longues : uploadez sur YouTube puis collez l'URL ici (ex: https://www.youtube.com/watch?v=xxx).</p>
-            </details>
+            <!-- Champ caché qui reçoit la donnée du fichier sélectionné -->
+            <input type="hidden" id="mdUrl"/>
 
-            <button class="btn" onclick="ajouterMedia()" style="margin-top:14px">📷 Ajouter à la galerie</button>
+            <button class="btn" onclick="ajouterMedia()" style="margin-top:8px">✓ Ajouter à la galerie</button>
             <hr class="s"/>
+            <h4>Galerie actuelle</h4>
             <div id="aMediaList" class="gallery"></div>
           </div>
         </div>
@@ -1530,7 +1528,7 @@ function chargerFichierMedia(){
 
 function ajouterMedia(){
   const m={ id:'m'+Date.now(), type:val('mdType'), leg:val('mdLeg'), url:val('mdUrl') };
-  if(!m.url){ toast('⚠️ Veuillez choisir un fichier ou coller une URL'); return; }
+  if(!m.url){ toast('⚠️ Veuillez d\'abord sélectionner une photo ou une vidéo'); return; }
   state.medias.push(m); save(); toast('📷 Média ajouté à la galerie');
   ['mdLeg','mdUrl'].forEach(k=>document.getElementById(k).value='');
   const fileInput = document.getElementById('mdFile'); if(fileInput) fileInput.value='';
