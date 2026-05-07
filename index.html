@@ -75,6 +75,21 @@ input,select,textarea{font:inherit}
 /* Bandeau drapeau */
 .flag{height:6px;background:linear-gradient(90deg,var(--vert) 0 33.33%,var(--jaune) 33.33% 66.66%,var(--rouge) 66.66% 100%)}
 
+/* Barre de langue */
+.lang-bar{display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:4px 12px;background:var(--vert-d);border-bottom:1px solid var(--vert);flex-wrap:wrap}
+.lang-bar .lab{color:#cfe7d8;font-size:11px;margin-right:6px;letter-spacing:.5px}
+.lang-bar button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;padding:3px 9px;font-size:12px;border-radius:5px;cursor:pointer;font-weight:600;transition:all .15s}
+.lang-bar button:hover{background:rgba(255,255,255,.18)}
+.lang-bar button.active{background:var(--jaune);color:var(--vert-d);border-color:var(--jaune)}
+
+/* Cacher la bannière auto de Google Translate */
+.goog-te-banner-frame, .skiptranslate{display:none!important}
+body{top:0!important}
+.goog-te-gadget{display:none!important}
+font[style*="vertical-align"], font[style*="background-color"]{background:transparent!important;box-shadow:none!important}
+/* RTL pour Arabe */
+html[dir=rtl] .lang-bar{justify-content:flex-start}
+
 /* Header */
 header.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .bar{display:flex;align-items:center;gap:14px;padding:10px 18px;max-width:1280px;margin:0 auto}
@@ -257,6 +272,17 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 </head>
 <body>
 <div class="flag"></div>
+
+<!-- Sélecteur de langue (traduction temps réel via Google Translate) -->
+<div class="lang-bar" id="langBar">
+  <span class="lab">🌍 LANGUE / LANGUAGE :</span>
+  <button onclick="setLang('fr')" data-lang="fr" class="active" title="Français">🇫🇷 FR</button>
+  <button onclick="setLang('bm')" data-lang="bm" title="Bamanankan (Bambara)">🇲🇱 BM</button>
+  <button onclick="setLang('en')" data-lang="en" title="English">🇬🇧 EN</button>
+  <button onclick="setLang('es')" data-lang="es" title="Español">🇪🇸 ES</button>
+  <button onclick="setLang('ar')" data-lang="ar" title="العربية">🇸🇦 AR</button>
+</div>
+<div id="google_translate_element" style="position:absolute;left:-9999px"></div>
 
 <header class="top">
   <div class="bar">
@@ -1816,6 +1842,55 @@ window.renderAll = function(){
   _renderAllOriginal && _renderAllOriginal();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
 };
+
+/* ==================== TRADUCTION TEMPS RÉEL (5 langues) ==================== */
+window.googleTranslateElementInit = function(){
+  if(typeof google === 'undefined' || !google.translate) return;
+  new google.translate.TranslateElement({
+    pageLanguage: 'fr',
+    includedLanguages: 'bm,en,es,ar,fr',
+    autoDisplay: false,
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+};
+
+function setLang(lang){
+  // Mettre à jour le bouton actif
+  document.querySelectorAll('#langBar button').forEach(b=>b.classList.toggle('active', b.dataset.lang===lang));
+  localStorage.setItem('arm_lang', lang);
+  // Direction RTL pour l'arabe
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  // Effacer l'ancien cookie de traduction
+  document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.'+location.hostname+';';
+  document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain='+location.hostname+';';
+  if(lang !== 'fr'){
+    // Pose le cookie pour la nouvelle langue puis recharge
+    document.cookie = 'googtrans=/fr/'+lang+'; path=/';
+    document.cookie = 'googtrans=/fr/'+lang+'; path=/; domain='+location.hostname+';';
+    document.cookie = 'googtrans=/fr/'+lang+'; path=/; domain=.'+location.hostname+';';
+  }
+  // Recharger pour appliquer la traduction côté Google Translate
+  setTimeout(()=>location.reload(), 80);
+}
+
+// Restaurer la langue sauvegardée au démarrage
+(function restoreLang(){
+  const saved = localStorage.getItem('arm_lang');
+  if(saved && saved !== 'fr'){
+    document.documentElement.dir = (saved === 'ar') ? 'rtl' : 'ltr';
+    document.querySelectorAll('#langBar button').forEach(b=>b.classList.toggle('active', b.dataset.lang===saved));
+  }
+})();
+
+// Charger Google Translate de façon asynchrone
+(function loadGT(){
+  if(document.querySelector('script[src*="translate.google.com"]')) return;
+  const s = document.createElement('script');
+  s.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  s.async = true;
+  document.head.appendChild(s);
+})();
 
 /* PWA install */
 let deferred=null;
