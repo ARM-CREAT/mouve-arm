@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Suppression de compte — ARM Alliance</title>
+<meta name="description" content="Demande de suppression de compte et de données personnelles ARM Alliance — Alliance pour le Rassemblement Malien"/>
+<style>
+:root{--vert:#14a44d;--vert-d:#0a3d1f;--jaune:#f6d50f;--rouge:#ce1126;--bg:#f7f8f5;--line:#e3e8e2}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#222;line-height:1.55;background:var(--bg)}
+.flag{height:6px;background:linear-gradient(90deg,var(--vert) 0 33.33%,var(--jaune) 33.33% 66.66%,var(--rouge) 66.66% 100%);margin:-20px -20px 20px}
+h1{color:var(--vert-d);border-bottom:3px solid var(--vert);padding-bottom:10px}
+h2{color:var(--vert-d);margin-top:28px;font-size:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.warn{background:#fde2e6;border-left:4px solid var(--rouge);padding:14px;border-radius:8px;margin:14px 0}
+.info{background:#f1faf3;border-left:4px solid var(--vert);padding:14px;border-radius:8px;margin:14px 0}
+label{display:block;font-weight:600;color:var(--vert-d);margin:10px 0 4px;font-size:14px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{background:var(--rouge);color:#fff;border:0;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px;margin-top:12px}
+button:hover{background:#a30c1f}
+small{color:#666;display:block;margin-top:4px}
+.devise{text-align:center;color:#666;font-style:italic;margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+a{color:var(--vert)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand h1{margin:0;border:none;font-size:20px}
+.brand small{color:#666;font-size:11px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+
+<div class="brand">
+  <div>
+    <h1>🗑️ Suppression de compte ARM</h1>
+    <small>ALLIANCE POUR LE RASSEMBLEMENT MALIEN</small>
+  </div>
+</div>
+
+<p>Cette page vous permet de <strong>demander la suppression de votre compte</strong> et de toutes les données associées sur l'application ARM Alliance et le site web officiel.</p>
+
+<div class="warn">
+  <strong>⚠️ Attention :</strong> La suppression est <strong>définitive et irréversible</strong>. Vous perdrez votre numéro d'adhérent, votre historique et toute trace de votre engagement dans le mouvement.
+</div>
+
+<h2>📋 Quelles données sont supprimées ?</h2>
+<div class="card">
+  <ul>
+    <li>✅ Votre fiche d'adhérent (nom, prénom, téléphone, email, adresse, profession)</li>
+    <li>✅ Votre numéro officiel d'adhérent (ARM-AAAA-XXXXX)</li>
+    <li>✅ Vos messages dans le chat public (ou anonymisés selon préférence)</li>
+    <li>✅ Vos messages envoyés via le formulaire de contact</li>
+    <li>✅ Votre inscription à la newsletter</li>
+    <li>✅ Votre historique de dons (les noms et emails ; les montants restent agrégés et anonymisés pour la transparence financière, conformément à la loi)</li>
+    <li>✅ Vos identifiants de connexion (le cas échéant)</li>
+    <li>✅ Vos préférences locales (langue, paramètres)</li>
+  </ul>
+</div>
+
+<h2>📌 Quelles données sont conservées ?</h2>
+<div class="card">
+  <ul>
+    <li>📊 <strong>Statistiques agrégées et anonymes</strong> (ex: nombre total d'adhérents par région) — sans aucun lien avec votre identité</li>
+    <li>💰 <strong>Justificatifs comptables des dons</strong> — anonymisés mais conservés 10 ans (obligation fiscale)</li>
+    <li>🔒 <strong>Logs de sécurité techniques</strong> — anonymisés et conservés 90 jours pour la prévention de la fraude</li>
+  </ul>
+</div>
+
+<h2>📝 Demander la suppression</h2>
+
+<div class="info">
+  <strong>Délai de traitement :</strong> votre demande sera traitée dans un délai maximum de <strong>30 jours</strong>. Vous recevrez un email de confirmation une fois la suppression effectuée.
+</div>
+
+<div class="card">
+  <p><strong>Méthode 1 — Formulaire en ligne (recommandée)</strong></p>
+  <form id="delForm" onsubmit="event.preventDefault();envoyer()">
+    <label>Nom complet *</label>
+    <input type="text" id="nom" required placeholder="Prénom + Nom"/>
+
+    <label>Email associé à votre compte *</label>
+    <input type="email" id="email" required placeholder="exemple@email.com"/>
+
+    <label>Numéro d'adhérent (si vous en avez un)</label>
+    <input type="text" id="num" placeholder="ARM-2026-00123"/>
+    <small>Vous le trouverez sur votre carte d'adhérent ARM</small>
+
+    <label>Téléphone associé (facultatif)</label>
+    <input type="tel" id="tel" placeholder="+223 XX XX XX XX"/>
+
+    <label>Type de demande *</label>
+    <select id="type" required>
+      <option value="">— Sélectionnez —</option>
+      <option value="complete">Supprimer entièrement mon compte et toutes mes données</option>
+      <option value="partielle">Supprimer uniquement certaines données (à préciser ci-dessous)</option>
+    </select>
+
+    <label>Précisions / motif (facultatif)</label>
+    <textarea id="motif" placeholder="Si suppression partielle, indiquez quelles données vous souhaitez supprimer..."></textarea>
+
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:normal;font-size:13px">
+      <input type="checkbox" required style="width:auto;margin-top:3px"/>
+      <span>Je confirme que je suis bien le titulaire du compte et que je comprends que cette suppression est définitive.</span>
+    </label>
+
+    <button type="submit">📤 Envoyer ma demande de suppression</button>
+  </form>
+  <small>Votre demande ouvre votre client mail avec un message pré-rempli. Cliquez « Envoyer » dans votre messagerie pour finaliser.</small>
+</div>
+
+<div class="card">
+  <p><strong>Méthode 2 — Email direct</strong></p>
+  <p>Envoyez un email à <a href="mailto:bouadiakite@gmail.com?subject=Demande%20de%20suppression%20de%20compte%20ARM&body=Bonjour%2C%0A%0AJe%20demande%20la%20suppression%20de%20mon%20compte%20et%20de%20toutes%20mes%20donn%C3%A9es%20associ%C3%A9es%20sur%20l%27application%20et%20le%20site%20ARM.%0A%0ANom%20complet%20%3A%20%0AEmail%20du%20compte%20%3A%20%0ANum%C3%A9ro%20d%27adh%C3%A9rent%20%28si%20connu%29%20%3A%20%0A%0AMerci%20de%20confirmer%20la%20suppression.%0A%0ACordialement">bouadiakite@gmail.com</a> avec :</p>
+  <ul>
+    <li>Sujet : <em>Demande de suppression de compte ARM</em></li>
+    <li>Votre nom complet</li>
+    <li>L'email associé à votre compte</li>
+    <li>Votre numéro d'adhérent si connu</li>
+  </ul>
+</div>
+
+<div class="card">
+  <p><strong>Méthode 3 — Courrier postal</strong></p>
+  <p>Pour les demandes officielles ou en cas de difficulté avec internet :</p>
+  <p style="font-family:monospace;background:var(--bg);padding:10px;border-radius:6px">
+    Alliance pour le Rassemblement Malien<br>
+    Sebenikoro, rue 530, porte 245<br>
+    Bamako, Mali<br>
+    Mention : « Demande de suppression de compte »
+  </p>
+</div>
+
+<h2>⏱️ Procédure de traitement</h2>
+<div class="card">
+  <ol>
+    <li>Réception de votre demande par l'équipe ARM</li>
+    <li>Vérification de votre identité (email de confirmation)</li>
+    <li>Suppression de vos données dans les bases (Firebase Firestore + serveurs)</li>
+    <li>Confirmation par email dans un délai maximum de 30 jours</li>
+  </ol>
+</div>
+
+<h2>⚖️ Vos droits complémentaires</h2>
+<p>Outre la suppression, vous disposez aussi des droits suivants (RGPD pour l'UE, Loi 2017-009 du Mali) :</p>
+<ul>
+  <li><strong>Accès</strong> à vos données — voir <a href="privacy-policy.html">notre politique de confidentialité</a></li>
+  <li><strong>Rectification</strong> en cas d'erreur</li>
+  <li><strong>Portabilité</strong> de vos données dans un format lisible</li>
+  <li><strong>Opposition</strong> à certains traitements</li>
+</ul>
+
+<p>Pour ces autres demandes, écrivez à : <a href="mailto:bouadiakite@gmail.com">bouadiakite@gmail.com</a></p>
+
+<div class="devise">
+  <em>Fraternité — Liberté — Égalité</em><br>
+  Alliance pour le Rassemblement Malien<br>
+  <a href="https://mouve-arm.vercel.app">mouve-arm.vercel.app</a> · <a href="privacy-policy.html">Politique de confidentialité</a>
+</div>
+
+<script>
+function envoyer(){
+  const nom = document.getElementById('nom').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const num = document.getElementById('num').value.trim();
+  const tel = document.getElementById('tel').value.trim();
+  const type = document.getElementById('type').value;
+  const motif = document.getElementById('motif').value.trim();
+  const sujet = encodeURIComponent('Demande de suppression de compte ARM');
+  const corps = encodeURIComponent(
+`Bonjour,
+
+Je demande la suppression de mon compte ARM et de toutes les données associées.
+
+Nom complet : ${nom}
+Email du compte : ${email}
+Numéro d'adhérent : ${num || '(non précisé)'}
+Téléphone : ${tel || '(non précisé)'}
+
+Type de demande : ${type === 'complete' ? 'Suppression complète du compte' : 'Suppression partielle (voir précisions)'}
+
+Précisions :
+${motif || '(aucune)'}
+
+Je confirme être le titulaire du compte et comprendre que cette suppression est définitive.
+
+Cordialement,
+${nom}`);
+  window.location.href = `mailto:bouadiakite@gmail.com?subject=${sujet}&body=${corps}`;
+}
+</script>
+</body>
+</html>
