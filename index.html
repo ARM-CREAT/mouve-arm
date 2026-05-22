@@ -1954,14 +1954,19 @@ init();
     const analytics = firebase.analytics();
   </script>
 
-  <!-- ========== TON CODE JS EXISTANT ========== -->
-  <!-- Recolle ici tout ton JS existant (fonctions init, chat, admin, etc.) -->
-
-  <!-- ========== NOUVELLES FONCTIONNALITÉS ========== -->
-  <link rel="stylesheet" href="/arm-modernisation.css?v=3">
-  <script src="/arm-modernisation.js?v=3" defer></script>
-  <script src="/ms-paiement.js?v=3" defer></script>
-  <script src="/ms-infinite-scroll.js?v=3" defer></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations()
+      .then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+        if (regs.length > 0) window.location.reload();
+      });
+  }
+</script>
+<link rel="stylesheet" href="/arm-modernisation.css?v=3">
+<script src="/arm-modernisation.js?v=3" defer></script>
+<script src="/ms-paiement.js?v=3" defer></script>
+<script src="/ms-infinite-scroll.js?v=3" defer></script>
 
 </body>
 
