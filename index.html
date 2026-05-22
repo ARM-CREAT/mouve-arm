@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <script>
-  // Désactive l'ancien service worker PWA
+<script>
+  // Fix cache service worker
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(regs) {
-      regs.forEach(function(reg) { reg.unregister(); });
-    });
+    navigator.serviceWorker.getRegistrations()
+      .then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+        if (regs.length > 0) window.location.reload();
+      });
   }
 </script>
 <meta charset="utf-8"/>
