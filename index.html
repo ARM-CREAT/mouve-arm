@@ -1953,11 +1953,11 @@ init();
     }
     const analytics = firebase.analytics();
   </script>
+  <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations()
       .then(function(regs) {
         regs.forEach(function(r) { r.unregister(); });
-        if (regs.length > 0) window.location.reload();
       });
   }
 </script>
@@ -1967,4 +1967,5 @@ init();
 <script src="/ms-infinite-scroll.js?v=3" defer></script>
 
 </body>
+</html>
 
