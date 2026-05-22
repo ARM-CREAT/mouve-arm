@@ -1,16 +1,6 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<script>
-  // Fix cache service worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then(function(regs) {
-        regs.forEach(function(r) { r.unregister(); });
-        if (regs.length > 0) window.location.reload();
-      });
-  }
-</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#14a44d"/>
@@ -1929,44 +1919,8 @@ function init(){
 init();
 </script>
 
-<!-- ========== FIREBASE SDK (version compatible HTML statique) ========== -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+<!-- Branchement Firebase (synchronisation temps réel multi-appareils) -->
+<script type="module" src="firebase-config.js"></script>
 
-  <!-- ========== CONFIGURATION FIREBASE ========== -->
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCdX0LlWQSt9SUMPJIej42dIWvYgjuCMtg",
-      authDomain: "arm-mali.firebaseapp.com",
-      projectId: "arm-mali",
-      storageBucket: "arm-mali.firebasestorage.app",
-      messagingSenderId: "699211532928",
-      appId: "1:699211532928:web:d381982e5c67d0191fb465",
-      measurementId: "G-8NLP92WFKB"
-    };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const analytics = firebase.analytics();
-  </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then(function(regs) {
-        regs.forEach(function(r) { r.unregister(); });
-      });
-  }
-</script>
-<link rel="stylesheet" href="/arm-modernisation.css?v=3">
-<script src="/arm-modernisation.js?v=3" defer></script>
-<script src="/ms-paiement.js?v=3" defer></script>
-<script src="/ms-infinite-scroll.js?v=3" defer></script>
-<script src="/arm-firebase-bridge.js"></script>
-  
 </body>
 </html>
-
