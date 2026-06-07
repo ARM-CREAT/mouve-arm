@@ -1327,18 +1327,73 @@ function envoyerContact(){
   document.querySelector('#page-contact form').reset();
 }
 
-/* ==================== VISIO (Jitsi) ==================== */
+/* ==================== VISIO (Jitsi) — caméra & micro automatiques ==================== */
 let jitApi=null;
+
 function lancerVisio(){
-  const room = val('visioRoom')||'ARM-Mali-Officiel';
+  const room = (val('visioRoom')||'ARM-Mali-Officiel').replace(/[^A-Za-z0-9\-_]/g,'-');
   const name = val('visioName')||'Membre ARM';
-  document.getElementById('visioFrame').innerHTML='<div id="jit" style="height:560px;border-radius:12px;overflow:hidden"></div>';
+  
+  // Conteneur avec bouton Quitter et nom de salle
+  document.getElementById('visioFrame').innerHTML = 
+    '<div style="background:#0b1827;border:1px solid #1a2e46;border-radius:12px;padding:12px;margin-top:10px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
+        '<div style="color:#dde6f0;font-size:14px">🔴 Salle : <strong style="color:#14a44d">' + room + '</strong></div>' +
+        '<button onclick="quitterVisio()" style="background:#ce1126;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-family:inherit">✕ Quitter</button>' +
+      '</div>' +
+      '<div id="jit" style="height:560px;border-radius:8px;overflow:hidden;background:#000"></div>' +
+      '<p style="color:#7d92aa;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom à inviter : <strong style="color:#14a44d">' + room + '</strong></p>' +
+    '</div>';
+  
   if(jitApi){ try{ jitApi.dispose(); }catch(e){} }
+  
+  // ⚙️ Configuration : caméra ON, micro ON, pas d'écran d'accueil
+  const jitsiOptions = {
+    roomName: room,
+    parentNode: document.getElementById('jit'),
+    userInfo: { displayName: name },
+    configOverwrite: {
+      prejoinPageEnabled: false,        // ❌ Supprime l'écran de pré-jointure
+      startWithVideoMuted: false,       // ✅ Caméra automatique
+      startWithAudioMuted: false,       // ✅ Micro automatique
+      disableDeepLinking: true,         // ❌ Pas de redirection vers app mobile
+      requireDisplayName: false         // ❌ Pas d'obligation de nom
+    },
+    interfaceConfigOverwrite: {
+      MOBILE_APP_PROMO: false,          // ❌ Pas de pub pour l'app
+      SHOW_JITSI_WATERMARK: false,      // ❌ Cache le watermark
+      SHOW_WATERMARK_FOR_GUESTS: false,
+      DEFAULT_BACKGROUND: '#050c1a'     // Fond noir ARM
+    }
+  };
+  
+  // Si l'API JS Jitsi n'est pas chargée → fallback iframe
   if(typeof JitsiMeetExternalAPI === 'undefined'){
-    document.getElementById('visioFrame').innerHTML = `<iframe src="https://meet.jit.si/${encodeURIComponent(room)}#userInfo.displayName=%22${encodeURIComponent(name)}%22" style="width:100%;height:560px;border-radius:12px;border:0" allow="camera;microphone;display-capture;fullscreen"></iframe>`;
+    const params = [
+      'config.prejoinPageEnabled=false',
+      'config.startWithVideoMuted=false',
+      'config.startWithAudioMuted=false',
+      'config.disableDeepLinking=true',
+      'interfaceConfig.MOBILE_APP_PROMO=false',
+      'interfaceConfig.SHOW_JITSI_WATERMARK=false',
+      'userInfo.displayName=' + encodeURIComponent('"' + name + '"')
+    ].join('&');
+    document.getElementById('jit').innerHTML = 
+      '<iframe src="https://meet.jit.si/' + encodeURIComponent(room) + '#' + params + '" ' +
+      'style="width:100%;height:100%;border:0" ' +
+      'allow="camera;microphone;display-capture;fullscreen;autoplay"></iframe>';
     return;
   }
-  jitApi = new JitsiMeetExternalAPI('meet.jit.si', { roomName: room, parentNode: document.getElementById('jit'), userInfo: { displayName: name } });
+  
+  jitApi = new JitsiMeetExternalAPI('meet.jit.si', jitsiOptions);
+  
+  // Scroll vers la vidéo
+  setTimeout(function(){ document.getElementById('visioFrame').scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
+}
+
+function quitterVisio(){
+  if(jitApi){ try{ jitApi.dispose(); }catch(e){} jitApi=null; }
+  document.getElementById('visioFrame').innerHTML='';
 }
 
 /* ==================== ADMIN ==================== */
