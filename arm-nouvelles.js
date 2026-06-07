@@ -1,15 +1,16 @@
 /* ════════════════════════════════════════════════════════════════
-   ARM — Nouvelles Fonctionnalités v3.1 (compatible mobile)
+   ARM — Nouvelles Fonctionnalités v3.2 (sans ARM TV)
    ──────────────────────────────────────────────────────────────
-   • Optional chaining (?.) supprimé pour anciens Safari iOS
-   • Compatible avec tous mobiles 2018+
-   • Aucun nom inventé — l'admin remplit les contenus
-   • MALI-IA fonctionne sans clé API (FAQ intelligent intégré)
+   • Section ARM TV supprimée
+   • Sections actives : Carte Mali, MALI-IA, Réseau Social,
+     Stats Dons, Sections (Jeunesse/Femmes/Entrepreneuriat/Sport),
+     Archives
+   • Compatible mobile (sans optional chaining)
    ════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  console.log('[ARM] Nouvelles fonctionnalités v3.1 - chargement...');
+  console.log('[ARM] Nouvelles fonctionnalités v3.2 - chargement...');
 
   var G = '#14a44d', GD = '#e8a800', RD = '#ce1126';
   var BG = '#050c1a', CARD = '#0b1827', SURF = '#0f2035', BRD = '#1a2e46';
@@ -52,10 +53,6 @@
     .arm-map-cont{position:relative;width:100%;padding-top:80%;border-radius:12px;overflow:hidden;background:linear-gradient(175deg,#0e2a40,#0a1f30,#122b1a)}
     .arm-map-cont svg{position:absolute;top:0;left:0;width:100%;height:100%}
     .arm-city-btn{padding:5px 14px;border-radius:20px;border:1px solid ${BRD};background:transparent;color:${MUT};cursor:pointer;font-size:13px;font-family:inherit}
-    .arm-radio-bar{background:${BRD};border-radius:8px;height:5px;margin-bottom:14px;overflow:hidden}
-    .arm-radio-fill{background:linear-gradient(90deg,${G},${GD});height:5px;border-radius:8px;width:0%;transition:width .4s}
-    .arm-live{background:${RD};border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;color:#fff;animation:armPulse 1.5s infinite;display:inline-block}
-    @keyframes armPulse{0%,100%{opacity:1}50%{opacity:.55}}
     .arm-chat-box{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:16px;padding-right:4px}
     .arm-msg{display:flex;gap:10px;align-items:flex-end}
     .arm-msg.user{flex-direction:row-reverse}
@@ -102,14 +99,12 @@
     { kw:['sport','football','basket','athlét'], a:"L'ARM soutient le sport : ARM Cup, ligue féminine, athlétisme, arts martiaux, jeunes talents." },
     { kw:['carte','numérique','numero','identifiant'], a:"Lors de votre adhésion, vous recevez une <strong>carte numérique officielle</strong> avec numéro unique et QR code." },
     { kw:['logo','identité','charte','graphique'], a:"Logos officiels ARM, charte graphique, drapeaux disponibles dans la section « Archives »." },
-    { kw:['tv','vidéo','video','radio','podcast','direct','live','stream'], a:"<strong>ARM TV</strong> propose vidéos, lives, radio web et podcasts. Voir section « ARM TV »." },
     { kw:['réseau','social','publication'], a:"Le <strong>Réseau Social ARM</strong> permet aux militants de publier, commenter et partager." }
   ];
   var DEFAULT_REPLY = "Je n'ai pas de réponse précise. Contactez l'ARM :<br>📧 <strong>contact@arm-mali.org</strong><br>📞 <strong>+223 76 30 48 69</strong>";
 
   var socialPosts = JSON.parse(localStorage.getItem('arm_new_social') || '[]');
   var aiMsgs = [{ role:'assistant', txt:"Bonjour ! Je suis <strong>MALI-IA</strong>, l'assistant officiel de l'ARM. Posez-moi vos questions !" }];
-  var radioPlaying = false, radioTimer = null;
 
   function toast(m){
     var t = document.createElement('div');
@@ -165,25 +160,6 @@
         '</div>' +
         '<div id="arm-city-info"><div class="arm-card arm-empty"><div class="arm-empty-ic">🗺️</div><p>Cliquez sur une ville pour afficher les détails.</p></div></div>' +
       '</div></div></section>';
-
-    // ARM TV
-    html += '<section id="arm-tv" class="arm-new"><div class="arm-wrap">' +
-      '<h2>📺 ARM TV — Journal & Télévision Web</h2>' +
-      '<div class="arm-card" style="background:#1a0606;border-color:' + RD + '40;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">' +
-        '<div style="display:flex;gap:14px;align-items:center"><div class="arm-live">🔴 LIVE</div><div><div style="font-weight:600">ARM Live — Direct prochainement</div><div style="font-size:13px;color:' + MUT + '">L\'administrateur peut planifier des diffusions</div></div></div>' +
-        '<button class="arm-btn arm-btn-rd">▶️ Rejoindre</button>' +
-      '</div>' +
-      '<div class="arm-tabs">' +
-        '<button class="arm-tab active" onclick="armTab(\'tv\',\'videos\',this)">🎬 Vidéos</button>' +
-        '<button class="arm-tab" onclick="armTab(\'tv\',\'live\',this)">🔴 Directs</button>' +
-        '<button class="arm-tab" onclick="armTab(\'tv\',\'radio\',this)">📻 Radio</button>' +
-        '<button class="arm-tab" onclick="armTab(\'tv\',\'podcasts\',this)">🎙️ Podcasts</button>' +
-      '</div>' +
-      '<div class="arm-pane active" id="arm-tv-videos"><div class="arm-empty"><div class="arm-empty-ic">🎬</div><p>Aucune vidéo publiée pour le moment.</p><p style="font-size:13px;margin-top:8px">L\'administrateur ajoutera bientôt des vidéos.</p></div></div>' +
-      '<div class="arm-pane" id="arm-tv-live"><div class="arm-card"><div style="background:#000;border-radius:12px;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;margin-bottom:18px"><div style="font-size:60px">📺</div><div style="font-weight:700;font-size:18px;color:' + TXT + '">ARM TV — Streaming Live</div><div style="color:' + MUT + ';font-size:14px">YouTube Live · Facebook Live · RTMP</div></div><p>Streaming live HD/4K via YouTube, Facebook ou serveur RTMP.</p></div></div>' +
-      '<div class="arm-pane" id="arm-tv-radio"><div class="arm-card"><div style="text-align:center;padding:24px 16px"><div style="font-size:72px;margin-bottom:14px">📻</div><h3>ARM Radio Web</h3><p style="margin-bottom:22px">Radio citoyenne malienne.</p><div style="background:' + SURF + ';border-radius:16px;padding:22px;max-width:420px;margin:0 auto"><div style="font-weight:700;color:' + TXT + ';font-size:16px">🎵 Diffusion en cours</div><div style="color:' + MUT + ';font-size:14px;margin-bottom:14px">Configuration par l\'administrateur</div><div class="arm-radio-bar"><div class="arm-radio-fill" id="arm-radio-fill"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:' + MUT + ';margin-bottom:14px"><span id="arm-radio-time">00:00</span><span>--:--</span></div><button class="arm-btn arm-btn-g" id="arm-radio-btn" style="width:100%" onclick="armToggleRadio()">▶️ Démarrer la lecture</button></div></div></div></div>' +
-      '<div class="arm-pane" id="arm-tv-podcasts"><div class="arm-empty"><div class="arm-empty-ic">🎙️</div><p>Aucun podcast pour le moment.</p></div></div>' +
-    '</div></section>';
 
     // MALI-IA
     var aiSuggestions = ["Comment adhérer à l'ARM ?","Quel est le programme de l'ARM ?","Où se trouvent les sections ARM ?","Comment faire un don ?","Quels sont les prochains événements ?","Comment contacter l'ARM ?"];
@@ -355,42 +331,16 @@
   };
 
   window.armTab = function(grp, id, btn){
-    var sel = grp === 'tv' ? '#arm-tv' : grp === 'sec' ? '#arm-sections' : '';
+    var sel = grp === 'sec' ? '#arm-sections' : '';
     if (!sel) return;
     var tabs = document.querySelectorAll(sel + ' .arm-tab');
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
     btn.classList.add('active');
     var panes = document.querySelectorAll(sel + ' .arm-pane');
     for (var i = 0; i < panes.length; i++) panes[i].classList.remove('active');
-    var prefix = grp === 'tv' ? 'arm-tv-' : 'arm-sec-';
-    var pane = document.getElementById(prefix + id);
+    var pane = document.getElementById('arm-sec-' + id);
     if (pane) pane.classList.add('active');
     if (id === 'entreprise') setTimeout(drawSecChart, 100);
-  };
-
-  window.armToggleRadio = function(){
-    radioPlaying = !radioPlaying;
-    var b = document.getElementById('arm-radio-btn');
-    if (!b) return;
-    b.textContent = radioPlaying ? '⏸️ Pause' : '▶️ Démarrer la lecture';
-    if (radioPlaying){
-      var s = 0;
-      radioTimer = setInterval(function(){
-        s++;
-        var t = document.getElementById('arm-radio-time');
-        var f = document.getElementById('arm-radio-fill');
-        if (t) {
-          var mm = String(Math.floor(s/60));
-          var ss = String(s%60);
-          while (mm.length < 2) mm = '0' + mm;
-          while (ss.length < 2) ss = '0' + ss;
-          t.textContent = mm + ':' + ss;
-        }
-        if (f) f.style.width = Math.min(s/2400*100, 100) + '%';
-      }, 1000);
-    } else {
-      clearInterval(radioTimer);
-    }
   };
 
   function renderChat(){
@@ -515,7 +465,7 @@
           if (el) obs.observe(el);
         }
       }
-      console.log('[ARM] ✅ Initialisation terminée — toutes les nouvelles fonctionnalités sont actives');
+      console.log('[ARM] ✅ Initialisation v3.2 terminée — ARM TV supprimé');
     } catch(err) {
       console.error('[ARM] Erreur:', err);
     }
