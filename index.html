@@ -1395,7 +1395,42 @@ function quitterVisio(){
   if(jitApi){ try{ jitApi.dispose(); }catch(e){} jitApi=null; }
   document.getElementById('visioFrame').innerHTML='';
 }
-
+/* ==================== SALON AUDIO (débat radio interactif) ==================== */
+let audioApi=null;
+function _lancerSalonAudio(moderateur){
+  const room = (val('audioRoom')||'Debat-ARM-Officiel').replace(/[^A-Za-z0-9\-_]/g,'-');
+  const name = val('audioName')||(moderateur?'Animateur ARM':'Auditeur');
+  const btnQuit = '<button onclick="quitterSalonAudio()" style="background:#c8102e;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600">✕ Quitter</button>';
+  const btnMute = moderateur ? '<button onclick="couperTousMicros()" style="background:#f4c419;color:#0a3a1c;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;margin-right:8px">🔇 Couper tous les micros</button>' : '';
+  document.getElementById('audioFrame').innerHTML =
+    '<div style="background:#0a3a1c;border-radius:12px;padding:12px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
+        '<div style="color:#fff;font-size:14px">🎤 Salon : <strong style="color:#f4c419">'+room+'</strong>'+(moderateur?' · Animateur':' · Auditeur')+'</div>' +
+        '<div>'+btnMute+btnQuit+'</div>' +
+      '</div>' +
+      '<div id="audioJit" style="height:480px;border-radius:8px;overflow:hidden;background:#000"></div>' +
+      '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom pour inviter : <strong style="color:#f4c419">'+room+'</strong></p>' +
+    '</div>';
+  if(audioApi){ try{ audioApi.dispose(); }catch(e){} }
+  if(typeof JitsiMeetExternalAPI === 'undefined'){
+    const params = ['config.prejoinPageEnabled=false','config.startWithVideoMuted=true','config.startWithAudioMuted='+(moderateur?'false':'true'),'config.startAudioOnly=true','config.disableDeepLinking=true','interfaceConfig.MOBILE_APP_PROMO=false','userInfo.displayName='+encodeURIComponent('"'+name+'"')].join('&');
+    document.getElementById('audioJit').innerHTML = '<iframe src="https://meet.jit.si/'+encodeURIComponent(room)+'#'+params+'" style="width:100%;height:100%;border:0" allow="microphone;autoplay"></iframe>';
+    return;
+  }
+  audioApi = new JitsiMeetExternalAPI('meet.jit.si', {
+    roomName: room,
+    parentNode: document.getElementById('audioJit'),
+    userInfo: { displayName: name },
+    configOverwrite: { prejoinPageEnabled:false, startAudioOnly:true, startWithVideoMuted:true, startWithAudioMuted:!moderateur, disableDeepLinking:true, requireDisplayName:false },
+    interfaceConfigOverwrite: { MOBILE_APP_PROMO:false, SHOW_JITSI_WATERMARK:false }
+  });
+  setTimeout(function(){ document.getElementById('audioFrame').scrollIntoView({behavior:'smooth',block:'start'}); }, 300);
+}
+function rejoindreSalonAudio(){ _lancerSalonAudio(false); }
+function animerSalonAudio(){ _lancerSalonAudio(true); }
+function couperTousMicros(){ if(audioApi){ try{ audioApi.executeCommand('muteEveryone'); }catch(e){} } }
+function quitterSalonAudio(){ if(audioApi){ try{ audioApi.dispose(); }catch(e){} audioApi=null; } document.getElementById('audioFrame').innerHTML=''; }
+  
 /* ==================== ADMIN ==================== */
 function loginAdmin(){
   const u=val('admUser'), p=val('admPass');
