@@ -245,6 +245,19 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 .newsletter form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2d2d;margin-right:5px;animation:blink 1.2s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.flash-bar{background:var(--rouge);color:#fff;display:flex;align-items:center;overflow:hidden;font-size:14px}
+.flash-bar .flash-lab{background:#8a0a1c;padding:8px 14px;font-weight:800;font-family:var(--mono);font-size:11px;letter-spacing:1px;white-space:nowrap;flex-shrink:0;text-transform:uppercase}
+.flash-bar .flash-track{white-space:nowrap;animation:flashscroll 28s linear infinite;padding-left:100%}
+.flash-bar .flash-track span{margin-right:60px;font-weight:600}
+@keyframes flashscroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.cat-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.cat-filters button{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--vert-d);font-weight:600;font-size:12px;font-family:var(--mono);transition:all .12s}
+.cat-filters button.active{background:var(--vert);color:#fff;border-color:var(--vert)}
+.comment{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:8px}
+.comment .cwho{font-weight:700;color:var(--vert-d);font-size:13px}
+.comment .cwhen{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.podcast-item{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.podcast-item .pico{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,var(--vert),var(--jaune));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 @media print{
   header.top,footer,nav,.cta,.iconbtn,.btn,.install,.toast,.share-fab,.admin-side,.flag,.lang-bar{display:none!important}
   body{background:#fff;color:#000;background-image:none}
@@ -256,6 +269,10 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 </head>
 <body>
 <div class="flag"></div>
+<div class="flash-bar" id="flashBar" style="display:none">
+  <span class="flash-lab">🚨 Flash Info</span>
+  <div class="flash-track" id="flashTrack"></div>
+</div>
 
 <div class="lang-bar" id="langBar">
   <span class="lab">🌍 LANGUE / LANGUAGE :</span>
@@ -366,7 +383,11 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 <!-- ACTUALITÉS -->
 <section class="page" id="page-actualites">
-  <div class="h-section"><h3>📰 Actualités</h3><span class="sub">Publications officielles en temps réel</span></div>
+  <div class="h-section"><h3>📰 Actualités</h3><span class="sub">Portail d'information en temps réel</span></div>
+  <div class="row" style="margin-bottom:14px">
+    <input type="text" id="actuSearch" placeholder="🔍 Rechercher un article…" style="max-width:340px" oninput="renderActu()"/>
+  </div>
+  <div class="cat-filters" id="actuFilters"></div>
   <div id="news-list" class="grid c2"></div>
 </section>
 
@@ -384,6 +405,10 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
     <div id="armRadioBox">
       <p class="muted">L'administrateur doit configurer le lien radio dans Admin → Paramètres.</p>
     </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <h4>🎙️ Podcasts & Archives audio</h4>
+    <div id="podcast-list"></div>
   </div>
   <div id="media-list" class="gallery"></div>
 </section>
@@ -633,6 +658,9 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
         <button data-adm="programme">📜 Programme</button>
         <button data-adm="bureau">👥 Bureau exécutif</button>
         <button data-adm="actu">📰 Actualités</button>
+        <button data-adm="flash">🚨 Flash Info</button>
+        <button data-adm="comments">💬 Commentaires</button>
+        <button data-adm="podcasts">🎙️ Podcasts</button>
         <button data-adm="evt">📅 Événements</button>
         <button data-adm="medias">🎬 Médias</button>
         <button data-adm="adh">📋 Adhérents</button>
@@ -717,6 +745,40 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
             <hr class="s"/>
             <h4>Actualités publiées</h4>
             <div id="aActuList"></div>
+          </div>
+        </div>
+
+        <div class="admin-pane" data-pane="flash" style="display:none">
+          <div class="card">
+            <h4>🚨 Flash Info / Dernière Minute</h4>
+            <p class="muted" style="font-size:12px">Les messages ci-dessous défilent en bandeau rouge en haut du site. Laissez vide pour masquer le bandeau.</p>
+            <div><label>Message Flash (un par ligne)</label><textarea id="flashTxt" style="min-height:120px" placeholder="Ex: Conférence de presse ce vendredi à 16h&#10;Mobilisation nationale samedi à Bamako"></textarea></div>
+            <button class="btn warn" onclick="saveFlash()" style="margin-top:10px">🚨 Publier le Flash Info</button>
+            <button class="btn alt" onclick="document.getElementById('flashTxt').value='';saveFlash()" style="margin-top:10px">Effacer</button>
+          </div>
+        </div>
+
+        <div class="admin-pane" data-pane="comments" style="display:none">
+          <div class="card">
+            <h4>💬 Modération des commentaires</h4>
+            <p class="muted" style="font-size:12px">Validez ou supprimez les commentaires laissés sous les articles. Seuls les commentaires validés apparaissent publiquement.</p>
+            <div id="aCommentsList" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="admin-pane" data-pane="podcasts" style="display:none">
+          <div class="card">
+            <h4>🎙️ Ajouter un podcast / archive audio</h4>
+            <div class="form-row">
+              <div><label>Titre</label><input type="text" id="podTitre" placeholder="Ex: Journal de 20h"/></div>
+              <div><label>Durée (facultatif)</label><input type="text" id="podDur" placeholder="Ex: 45 min"/></div>
+            </div>
+            <div><label>Lien audio (.mp3) ou YouTube</label><input type="url" id="podUrl" placeholder="https://..."/></div>
+            <div style="margin-top:8px"><label>Description (facultatif)</label><textarea id="podDesc"></textarea></div>
+            <button class="btn" onclick="ajouterPodcast()" style="margin-top:10px">🎙️ Publier le podcast</button>
+            <hr class="s"/>
+            <h4>Podcasts publiés</h4>
+            <div id="aPodList"></div>
           </div>
         </div>
 
@@ -977,6 +1039,7 @@ const DEFAULT = {
     { id:'b6', nom:"Sokona Keita", fonc:"Trésorière", prof:"Sage-femme", adr:"Bamako, Sebenikoro, Mali", tel:"+223 75 17 99 20", mail:"", img:"" }
   ],
   actu: [], evt: [], medias: [], adh: [], dons: [], msgs: [], chat: [], newsletter: [],
+  flash: "", comments: [], podcasts: [],
   auth: { user: 'bouadiakite', pass: 'boua1985' },
   seq: 1
 };
@@ -990,6 +1053,9 @@ window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.tvUrl===undefined) state.cfg.tvUrl='';
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
+if(state.flash===undefined) state.flash='';
+if(state.comments===undefined) state.comments=[];
+if(state.podcasts===undefined) state.podcasts=[];
 
 /* ==================== ROUTING ==================== */
 function go(p){
@@ -1088,13 +1154,66 @@ function renderBureau(){
       ${m.mail?`<div>📧 <a href="mailto:${escape(m.mail)}">${escape(m.mail)}</a></div>`:''}
     </div>`).join('');
 }
+const ACTU_CATS = ['Tout','Communiqué','Mali','AES','Afrique','International','Politique','Économie','Sécurité & Défense','Société','Culture','Sport','Santé','Éducation','Technologie','Environnement','Mobilisation','Campagne'];
+let actuFilter = 'Tout';
+function renderFlash(){
+  const bar=document.getElementById('flashBar'); const track=document.getElementById('flashTrack');
+  if(!bar||!track) return;
+  const lines=(state.flash||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  if(lines.length===0){ bar.style.display='none'; return; }
+  bar.style.display='flex';
+  track.innerHTML=lines.map(l=>'<span>● '+escape(l)+'</span>').join('');
+}
+function renderActuFilters(){
+  const box=document.getElementById('actuFilters'); if(!box) return;
+  const present = new Set(['Tout', ...state.actu.map(a=>a.cat||'Communiqué')]);
+  box.innerHTML = ACTU_CATS.filter(c=>present.has(c)).map(c=>`<button class="${actuFilter===c?'active':''}" onclick="setActuFilter('${c.replace(/'/g,"&#39;")}')">${c}</button>`).join('');
+}
+function setActuFilter(c){ actuFilter=c; renderActuFilters(); renderActu(); }
 function renderActu(){
-  const list = [...state.actu].sort((a,b)=>b.date-a.date);
-  document.getElementById('news-list').innerHTML = list.length ? list.map(a=>`
-    <div class="card"><span class="tag v">${escape(a.cat||'Communiqué')}</span>
+  renderActuFilters();
+  const q=(document.getElementById('actuSearch')?document.getElementById('actuSearch').value:'').toLowerCase();
+  let list = [...state.actu].sort((a,b)=>b.date-a.date);
+  if(actuFilter!=='Tout') list=list.filter(a=>(a.cat||'Communiqué')===actuFilter);
+  if(q) list=list.filter(a=>((a.titre||'')+' '+(a.txt||'')+' '+(a.cat||'')).toLowerCase().includes(q));
+  document.getElementById('news-list').innerHTML = list.length ? list.map(a=>{
+    const coms = state.comments.filter(c=>c.art===a.id && c.ok);
+    return `<div class="card"><span class="tag v">${escape(a.cat||'Communiqué')}</span>
       <h4 style="margin-top:8px">${escape(a.titre)}</h4><div class="meta">📅 ${fmtDate(a.date)}</div>
       ${a.img?`<img src="${escape(a.img)}" style="border-radius:10px;margin:8px 0"/>`:''}
-      <div>${nl2br(a.txt||'')}</div></div>`).join('') : '<p class="muted">Aucune actualité publiée.</p>';
+      <div>${nl2br(a.txt||'')}</div>
+      <hr class="s"/>
+      <div style="font-size:13px;font-weight:700;color:var(--vert-d);margin-bottom:6px">💬 Commentaires (${coms.length})</div>
+      ${coms.map(c=>`<div class="comment"><div class="cwho">${escape(c.who)}</div><div>${nl2br(c.txt)}</div><div class="cwhen">${fmtDT(c.t)}</div></div>`).join('')}
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <input type="text" id="cn-${a.id}" placeholder="Votre nom" style="max-width:140px"/>
+        <input type="text" id="ct-${a.id}" placeholder="Votre commentaire…" style="flex:1;min-width:160px"/>
+        <button class="btn sm" onclick="posterCommentaire('${a.id}')">Envoyer</button>
+      </div>
+      <p class="muted" style="font-size:11px;margin-top:4px">Les commentaires sont publiés après validation par la modération.</p>
+    </div>`;
+  }).join('') : '<p class="muted">Aucune actualité dans cette catégorie.</p>';
+}
+function posterCommentaire(artId){
+  const who=val('cn-'+artId)||'Anonyme'; const txt=val('ct-'+artId);
+  if(!txt){ toast('⚠️ Écrivez un commentaire'); return; }
+  state.comments.push({ id:'c'+Date.now(), art:artId, who, txt, t:Date.now(), ok:false });
+  save(); toast('✓ Commentaire envoyé (en attente de validation)');
+  renderActu();
+}
+function renderPodcasts(){
+  const box=document.getElementById('podcast-list'); if(!box) return;
+  if(!state.podcasts.length){ box.innerHTML='<p class="muted">Aucun podcast disponible pour le moment.</p>'; return; }
+  box.innerHTML = state.podcasts.map(p=>{
+    const embed=ytEmbed(p.url);
+    const player = embed
+      ? `<div style="position:relative;aspect-ratio:16/9;max-width:420px;border-radius:8px;overflow:hidden;background:#000;margin-top:8px"><iframe src="${embed}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div>`
+      : `<audio controls style="width:100%;margin-top:8px"><source src="${escape(p.url)}"/></audio>`;
+    return `<div style="padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg)">
+      <div style="display:flex;gap:12px;align-items:center"><div class="pico" style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--vert),var(--jaune));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🎙️</div>
+      <div style="flex:1"><strong>${escape(p.titre)}</strong>${p.dur?`<span class="muted" style="font-size:12px"> · ${escape(p.dur)}</span>`:''}${p.desc?`<div class="muted" style="font-size:13px">${escape(p.desc)}</div>`:''}</div></div>
+      ${player}</div>`;
+  }).join('');
 }
 function renderEvt(){
   const list = [...state.evt].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
@@ -1138,7 +1257,8 @@ function renderChat(){
   c.scrollTop = c.scrollHeight;
 }
 function renderAll(){
-  renderArmTv(); renderArmRadio();
+  renderFlash();
+  renderArmTv(); renderArmRadio(); renderPodcasts();
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
@@ -1374,9 +1494,30 @@ function renderAdmin(){
       <div class="row"><strong>${escape(m.suj)}</strong>${!m.lu?'<span class="tag r">Nouveau</span>':''}<span class="muted right" style="font-size:12px">${fmtDate(m.date)}</span></div>
       <div class="muted" style="font-size:12px">De : ${escape(m.nom)} &lt;${escape(m.mail)}&gt;</div><p>${nl2br(m.txt)}</p>
       ${!m.lu?`<button class="btn sm" onclick="lireMsg(${state.msgs.length-1-i})">✓ Marquer lu</button>`:''}</div>`).join('') : '<p class="muted">Aucun message reçu.</p>';
+  const cl=document.getElementById('aCommentsList');
+  if(cl){
+    const pend=state.comments.filter(c=>!c.ok); const okc=state.comments.filter(c=>c.ok);
+    const artTitle=id=>{ const a=state.actu.find(x=>x.id===id); return a?a.titre:'(article supprimé)'; };
+    cl.innerHTML = '<h5 style="font-family:var(--mono);font-size:11px;color:var(--rouge)">EN ATTENTE ('+pend.length+')</h5>' +
+      (pend.length?pend.map(c=>`<div class="comment"><div class="cwho">${escape(c.who)} <span class="muted" style="font-weight:400">sur « ${escape(artTitle(c.art))} »</span></div><div>${nl2br(c.txt)}</div><div style="margin-top:6px"><button class="btn sm" onclick="validerComment('${c.id}')">✓ Valider</button> <button class="btn sm warn" onclick="suppComment('${c.id}')">🗑️</button></div></div>`).join(''):'<p class="muted" style="font-size:13px">Aucun commentaire en attente.</p>') +
+      '<hr class="s"/><h5 style="font-family:var(--mono);font-size:11px;color:var(--vert-d)">PUBLIÉS ('+okc.length+')</h5>' +
+      (okc.length?okc.map(c=>`<div class="comment"><div class="cwho">${escape(c.who)} <span class="muted" style="font-weight:400">sur « ${escape(artTitle(c.art))} »</span></div><div>${nl2br(c.txt)}</div><div style="margin-top:6px"><button class="btn sm warn" onclick="suppComment('${c.id}')">🗑️ Retirer</button></div></div>`).join(''):'<p class="muted" style="font-size:13px">Aucun commentaire publié.</p>');
+  }
+  const pl=document.getElementById('aPodList');
+  if(pl){ pl.innerHTML = state.podcasts.length ? state.podcasts.map(p=>`<div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><strong>🎙️ ${escape(p.titre)}</strong>${p.dur?` <span class="muted" style="font-size:12px">· ${escape(p.dur)}</span>`:''}<br><span class="muted" style="font-size:12px">${escape(p.url)}</span><br><button class="btn sm warn" onclick="suppPodcast('${p.id}')" style="margin-top:6px">🗑️ Supprimer</button></div>`).join('') : '<p class="muted">Aucun podcast</p>'; }
 }
 function saveAccueil(){ state.cfg.titre=val('cfgTitre'); state.cfg.lead=val('cfgLead'); save(); toast('✓ Page d\'accueil mise à jour'); renderAll(); }
 function saveProg(){ state.programme = document.getElementById('cfgProg').value; save(); toast('✓ Programme publié'); renderAll(); }
+function saveFlash(){ state.flash = document.getElementById('flashTxt').value; save(); toast('🚨 Flash Info mis à jour'); renderFlash(); }
+function ajouterPodcast(){
+  const p={ id:'p'+Date.now(), titre:val('podTitre'), dur:val('podDur'), url:val('podUrl'), desc:val('podDesc'), date:Date.now() };
+  if(!p.titre||!p.url){ toast('⚠️ Titre et lien audio requis'); return; }
+  state.podcasts.unshift(p); save(); toast('🎙️ Podcast publié');
+  ['podTitre','podDur','podUrl','podDesc'].forEach(k=>document.getElementById(k).value=''); renderAll();
+}
+function suppPodcast(id){ if(!confirm('Supprimer ce podcast ?'))return; state.podcasts=state.podcasts.filter(x=>x.id!==id); save(); renderAll(); }
+function validerComment(id){ const c=state.comments.find(x=>x.id===id); if(c){ c.ok=true; save(); toast('✓ Commentaire validé'); renderAll(); } }
+function suppComment(id){ state.comments=state.comments.filter(x=>x.id!==id); save(); toast('🗑️ Commentaire supprimé'); renderAll(); }
 function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.tvUrl=val('pTvUrl'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmTv(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
