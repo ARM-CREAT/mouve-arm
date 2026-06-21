@@ -518,15 +518,11 @@ header.top{position:sticky;top:0;z-index:55}
       <div class="pm-live-grid">
         <div class="pm-player">
           <div class="ptype">📺 ARM TV — Web TV</div>
-          <div class="pnow">Télévision du mouvement</div>
-          <p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l'ARM.</p>
-          <button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go('armtv')">Regarder ARM TV →</button>
+          <div id="pmHomeTv"></div>
         </div>
         <div class="pm-player">
           <div class="ptype">📻 ARM Radio</div>
-          <div class="pnow">Radio web du mouvement</div>
-          <p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Émissions, podcasts et débats en direct.</p>
-          <button class="pm-sub" style="background:#fff;color:var(--vert-d)" onclick="go('medias')">Écouter la radio →</button>
+          <div id="pmHomeRadio"></div>
         </div>
       </div>
     </div>
@@ -571,6 +567,8 @@ header.top{position:sticky;top:0;z-index:55}
   </div>
   <div class="cat-filters" id="actuFilters"></div>
   <div id="news-list" class="grid c2"></div>
+  <div id="actuMore" style="text-align:center;margin-top:18px"></div>
+  <div id="actuSentinel" style="height:1px"></div>
 </section>
 
 <!-- ÉVÉNEMENTS -->
@@ -597,7 +595,10 @@ header.top{position:sticky;top:0;z-index:55}
 
 <!-- ARM TV -->
 <section class="page" id="page-armtv">
-  <div class="h-section"><h3>📺 ARM TV</h3><span class="sub">Télévision officielle ARM</span></div>
+  <div class="pm-rub-head" style="margin:6px 0 18px">
+    <h2 class="pm-rub-title"><span class="acc"></span>ARM TV — Web TV</h2>
+    <span class="tag r"><span class="live-dot"></span>Diffusion en direct</span>
+  </div>
   <div class="card">
     <div id="armtvLive">
       <div style="background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
@@ -621,19 +622,25 @@ header.top{position:sticky;top:0;z-index:55}
   </div>
 </section>
 
-<!-- VIDÉO CONFÉRENCE -->
+<!-- VIDÉO CONFÉRENCE / DÉBAT EN DIRECT -->
 <section class="page" id="page-visio">
-  <div class="h-section"><h3>📹 Vidéo Conférence</h3><span class="sub">Salle officielle ARM</span></div>
-  <div class="card">
-    <p>Rejoignez la salle de conférence officielle de l'ARM. Aucun téléchargement nécessaire — la salle s'ouvre directement dans votre navigateur via Jitsi Meet (gratuit, sécurisé).</p>
+  <div class="pm-rub-head" style="margin:6px 0 18px">
+    <h2 class="pm-rub-title r"><span class="acc"></span>Débat en direct</h2>
+    <span class="tag r"><span class="live-dot"></span>Espace d'échange ARM</span>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--rouge)">
+    <h4 style="color:var(--vert-d)">📹 Vidéo Conférence — Salle officielle</h4>
+    <p class="muted">Rejoignez la salle de conférence officielle de l'ARM. Aucun téléchargement — la salle s'ouvre directement dans votre navigateur (Jitsi Meet, gratuit et sécurisé).</p>
     <div class="form-row">
       <div><label>Nom de la salle</label><input id="visioRoom" type="text" value="ARM-Mali-Officiel"/></div>
       <div><label>Votre nom</label><input id="visioName" type="text" placeholder="Votre nom"/></div>
     </div>
     <button class="btn" onclick="lancerVisio()">▶️ Démarrer / Rejoindre la conférence</button>
     <div id="visioFrame" style="margin-top:16px"></div>
+  </div>
 
-    <hr class="s" style="margin:24px 0"/>
+  <div class="card" style="margin-top:18px;border-left:4px solid var(--vert)">
     <h4 style="color:var(--vert-d)">🎤 Salon Audio — Débat ARM</h4>
     <p class="muted">Espace de débat vocal. Les participants rejoignent <strong>micro coupé</strong> et lèvent la main pour parler. Mode audio seul — économise la connexion.</p>
     <div class="form-row">
@@ -645,6 +652,20 @@ header.top{position:sticky;top:0;z-index:55}
       <button class="btn gold" onclick="animerSalonAudio()">🎙️ Animer (admin)</button>
     </div>
     <div id="audioFrame" style="margin-top:16px"></div>
+  </div>
+
+  <div class="pm-cta" style="margin-top:20px">
+    <div class="pm-cta-in">
+      <div>
+        <span class="pm-kicker" style="color:var(--jaune)">Participez au débat citoyen</span>
+        <h3>Votre voix compte</h3>
+        <p>Suivez nos débats, posez vos questions et faites entendre vos idées pour un Mali uni et fraternel.</p>
+      </div>
+      <div class="acts">
+        <button class="y" onclick="go('armtv')">📺 Voir ARM TV</button>
+        <button class="w" onclick="go('actualites')">📰 Actualités</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -660,6 +681,8 @@ header.top{position:sticky;top:0;z-index:55}
     <thead><tr><th>N° Adhérent</th><th>Nom complet</th><th>Région</th><th>Cercle</th><th>Commune</th><th>Téléphone</th><th>Date</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <div id="adhMore" style="text-align:center;margin-top:14px"></div>
+  <div id="adhSentinel" style="height:1px"></div>
 </section>
 
 <!-- ADHÉSION -->
@@ -1383,6 +1406,27 @@ function renderArmRadio(){
     box.innerHTML='<audio controls style="width:100%;margin-top:8px"><source src="'+escape(url)+'"/>Votre navigateur ne supporte pas la lecture audio.</audio>';
   }
 }
+/* Lecteurs Web TV / Radio sur la page d'accueil : direct si configuré, sinon invitation */
+function renderHomeLive(){
+  const tv=document.getElementById('pmHomeTv');
+  if(tv){
+    const e=ytEmbed(state.cfg.tvUrl);
+    tv.innerHTML = e
+      ? '<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'
+      : '<div class="pnow">Télévision du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l\'ARM.</p><button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go(\'armtv\')">Regarder ARM TV →</button>';
+  }
+  const ra=document.getElementById('pmHomeRadio');
+  if(ra){
+    const url=state.cfg.radioUrl; const e=ytEmbed(url);
+    if(e){
+      ra.innerHTML='<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
+    } else if(url){
+      ra.innerHTML='<div class="pnow">Radio web du mouvement</div><audio controls style="width:100%;margin-top:.6rem"><source src="'+escape(url)+'"/></audio>';
+    } else {
+      ra.innerHTML='<div class="pnow">Radio web du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Émissions, podcasts et débats en direct.</p><button class="pm-sub" style="background:#fff;color:var(--vert-d)" onclick="go(\'medias\')">Écouter la radio →</button>';
+    }
+  }
+}
 
 /* ==================== RENDU ==================== */
 function renderAccueil(){
@@ -1562,15 +1606,14 @@ function renderActuFilters(){
   box.innerHTML = ACTU_CATS.filter(c=>present.has(c)).map(c=>`<button class="${actuFilter===c?'active':''}" onclick="setActuFilter('${c.replace(/'/g,"&#39;")}')">${c}</button>`).join('');
 }
 function setActuFilter(c){ actuFilter=c; renderActuFilters(); renderActu(); }
-function renderActu(){
-  renderActuFilters();
-  const q=(document.getElementById('actuSearch')?document.getElementById('actuSearch').value:'').toLowerCase();
-  let list = [...state.actu].sort((a,b)=>b.date-a.date);
-  if(actuFilter!=='Tout') list=list.filter(a=>(a.cat||'Communiqué')===actuFilter);
-  if(q) list=list.filter(a=>((a.titre||'')+' '+(a.txt||'')+' '+(a.cat||'')).toLowerCase().includes(q));
-  document.getElementById('news-list').innerHTML = list.length ? list.map(a=>{
-    const coms = state.comments.filter(c=>c.art===a.id && c.ok);
-    return `<div class="card"><span class="tag v">${escape(a.cat||'Communiqué')}</span>
+/* ---- Scroll infini sur la page Actualités ---- */
+const ACTU_PAGE = 12;      // nombre d'articles par lot (modifiable : 6, 9, 12…)
+let _actuList = [];        // liste filtrée courante
+let _actuShown = 0;        // nombre déjà affichés
+
+function actuCardHTML(a){
+  const coms = state.comments.filter(c=>c.art===a.id && c.ok);
+  return `<div class="card"><span class="tag v">${escape(a.cat||'Communiqué')}</span>
       <h4 style="margin-top:8px">${escape(a.titre)}</h4><div class="meta">📅 ${fmtDate(a.date)}</div>
       ${a.img?`<img src="${escape(a.img)}" style="border-radius:10px;margin:8px 0"/>`:''}
       <div>${nl2br(a.txt||'')}</div>
@@ -1584,8 +1627,64 @@ function renderActu(){
       </div>
       <p class="muted" style="font-size:11px;margin-top:4px">Les commentaires sont publiés après validation par la modération.</p>
     </div>`;
-  }).join('') : '<p class="muted">Aucune actualité dans cette catégorie.</p>';
 }
+
+function renderActu(){
+  renderActuFilters();
+  const q=(document.getElementById('actuSearch')?document.getElementById('actuSearch').value:'').toLowerCase();
+  let list = [...state.actu].sort((a,b)=>b.date-a.date);
+  if(actuFilter!=='Tout') list=list.filter(a=>(a.cat||'Communiqué')===actuFilter);
+  if(q) list=list.filter(a=>((a.titre||'')+' '+(a.txt||'')+' '+(a.cat||'')).toLowerCase().includes(q));
+  _actuList = list;
+  _actuShown = 0;
+  const box=document.getElementById('news-list');
+  if(!box) return;
+  if(!list.length){
+    box.innerHTML='<p class="muted">Aucune actualité dans cette catégorie.</p>';
+    const more=document.getElementById('actuMore'); if(more) more.innerHTML='';
+    return;
+  }
+  box.innerHTML='';
+  actuAppend();
+}
+
+function actuAppend(){
+  const box=document.getElementById('news-list'); if(!box) return;
+  const next=_actuList.slice(_actuShown, _actuShown+ACTU_PAGE);
+  if(next.length){
+    box.insertAdjacentHTML('beforeend', next.map(actuCardHTML).join(''));
+    _actuShown += next.length;
+  }
+  const more=document.getElementById('actuMore');
+  if(more){
+    if(_actuShown < _actuList.length){
+      more.innerHTML='<button class="btn alt" onclick="actuAppend()">Charger plus d\'articles ↓</button>';
+    }else{
+      more.innerHTML='<span class="muted" style="font-size:13px">— Vous avez tout vu —</span>';
+    }
+  }
+}
+
+/* Déclencheur du scroll infini : charge plus quand on approche du bas */
+(function setupActuInfinite(){
+  const start=()=>{
+    const sentinel=document.getElementById('actuSentinel');
+    if(!sentinel || !('IntersectionObserver' in window)) return;
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        // ne charge que si la page Actualités est visible et qu'il reste des articles
+        const page=document.getElementById('page-actualites');
+        const onActu = page && page.classList.contains('active');
+        if(e.isIntersecting && onActu && _actuShown < _actuList.length){
+          actuAppend();
+        }
+      });
+    },{rootMargin:'400px'});
+    io.observe(sentinel);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);
+  else start();
+})();
 function posterCommentaire(artId){
   const who=val('cn-'+artId)||'Anonyme'; const txt=val('ct-'+artId);
   if(!txt){ toast('⚠️ Écrivez un commentaire'); return; }
@@ -1626,20 +1725,67 @@ function renderMedias(){
         : `<img src="${escape(m.url)}" alt=""/>`}
       <div class="cap">${escape(m.leg||'')}</div></div>`).join('') : '<p class="muted">Aucun média ajouté.</p>';
 }
+/* ---- Scroll infini sur la page Adhérents ---- */
+const ADH_PAGE = 30;       // nombre d'adhérents par lot
+let _adhList = [];
+let _adhShown = 0;
+function adhRowHTML(a){
+  return `<tr>
+    <td><strong>${escape(a.num)}</strong></td><td>${escape((a.prenom||'')+' '+a.nom)}</td>
+    <td>${escape(a.region||'')}</td><td>${escape(a.cercle||'')}</td><td>${escape(a.commune||'')}</td>
+    <td>${escape(a.tel||'')}</td><td>${fmtDate(a.date)}</td></tr>`;
+}
 function renderAdh(){
   document.getElementById('adh-count').textContent = state.adh.length+' adhérents';
   const q = (document.getElementById('adhSearch').value||'').toLowerCase();
   const reg = document.getElementById('adhFilterRegion').value;
-  const filt = state.adh.filter(a=>{
+  _adhList = state.adh.filter(a=>{
     if(reg && a.region!==reg) return false;
     if(!q) return true;
     return [a.num,a.nom,a.prenom,a.tel,a.region,a.cercle,a.commune].join(' ').toLowerCase().includes(q);
   });
-  document.querySelector('#adhTable tbody').innerHTML = filt.map(a=>`<tr>
-    <td><strong>${escape(a.num)}</strong></td><td>${escape((a.prenom||'')+' '+a.nom)}</td>
-    <td>${escape(a.region||'')}</td><td>${escape(a.cercle||'')}</td><td>${escape(a.commune||'')}</td>
-    <td>${escape(a.tel||'')}</td><td>${fmtDate(a.date)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted center">Aucun adhérent</td></tr>';
+  _adhShown = 0;
+  const body=document.querySelector('#adhTable tbody');
+  if(!_adhList.length){
+    body.innerHTML='<tr><td colspan="7" class="muted center">Aucun adhérent</td></tr>';
+    const more=document.getElementById('adhMore'); if(more) more.innerHTML='';
+    return;
+  }
+  body.innerHTML='';
+  adhAppend();
 }
+function adhAppend(){
+  const body=document.querySelector('#adhTable tbody'); if(!body) return;
+  const next=_adhList.slice(_adhShown, _adhShown+ADH_PAGE);
+  if(next.length){
+    body.insertAdjacentHTML('beforeend', next.map(adhRowHTML).join(''));
+    _adhShown += next.length;
+  }
+  const more=document.getElementById('adhMore');
+  if(more){
+    if(_adhShown < _adhList.length){
+      more.innerHTML='<button class="btn alt" onclick="adhAppend()">Charger plus d\'adhérents ↓ ('+_adhShown+'/'+_adhList.length+')</button>';
+    }else{
+      more.innerHTML='<span class="muted" style="font-size:13px">— '+_adhList.length+' adhérent(s) affiché(s) —</span>';
+    }
+  }
+}
+(function setupAdhInfinite(){
+  const start=()=>{
+    const sentinel=document.getElementById('adhSentinel');
+    if(!sentinel || !('IntersectionObserver' in window)) return;
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        const page=document.getElementById('page-adherents');
+        const onAdh = page && page.classList.contains('active');
+        if(e.isIntersecting && onAdh && _adhShown < _adhList.length){ adhAppend(); }
+      });
+    },{rootMargin:'400px'});
+    io.observe(sentinel);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);
+  else start();
+})();
 function renderChat(){
   const c = document.getElementById('chatMsgs');
   const myName = document.getElementById('chatName').value;
@@ -1650,7 +1796,7 @@ function renderChat(){
 }
 function renderAll(){
   renderFlash();
-  renderArmTv(); renderArmRadio(); renderPodcasts();
+  renderArmTv(); renderArmRadio(); renderHomeLive(); renderPodcasts();
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
