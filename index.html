@@ -416,6 +416,7 @@ header.top{position:sticky;top:0;z-index:55}
   <div class="pm-utility-inner">
     <span class="date" id="pmDate"></span>
     <div class="links">
+      <button class="btn-install-pwa" onclick="installerApp()" style="background:var(--vert);color:#fff;padding:.35rem .8rem;border-radius:999px;font-weight:700;display:none">📲 Installer l'app</button>
       <button class="live" onclick="go('armtv')">Web TV</button>
       <button onclick="go('medias')">Radio</button>
       <button onclick="go('visio')">Débat</button>
@@ -2305,14 +2306,69 @@ function setLang(lang){
 (function restoreLang(){ const saved = localStorage.getItem('arm_lang'); if(saved && saved !== 'fr'){ document.documentElement.dir = (saved === 'ar') ? 'rtl' : 'ltr'; document.querySelectorAll('#langBar button').forEach(b=>b.classList.toggle('active', b.dataset.lang===saved)); } })();
 (function loadGT(){ if(document.querySelector('script[src*="translate.google.com"]')) return; const s = document.createElement('script'); s.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'; s.async = true; document.head.appendChild(s); })();
 
-/* ==================== PWA ==================== */
+/* ==================== PWA — Installation en un clic ==================== */
 let deferred=null;
-window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred=e; document.getElementById('installBanner').classList.add('show'); });
-function installerApp(){
-  if(deferred){ deferred.prompt(); deferred.userChoice.then(()=>{ deferred=null; document.getElementById('installBanner').classList.remove('show'); }); }
-  else toast('ℹ️ Sur iOS : « Ajouter à l\'écran d\'accueil ». Sur Android Chrome : menu ⋮ > Installer.');
+function estInstallee(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+function majBoutonsInstall(){
+  const visible = !!deferred && !estInstallee();
+  document.querySelectorAll('.btn-install-pwa').forEach(b=>{ b.style.display = (visible || /iphone|ipad|ipod/i.test(navigator.userAgent)) ? '' : 'none'; });
+}
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferred=e;
+  majBoutonsInstall();
+  // Invite discrète (bannière) — l'utilisateur peut aussi cliquer le bouton du haut
+  const b=document.getElementById('installBanner'); if(b) b.classList.add('show');
+});
+window.addEventListener('appinstalled', ()=>{
+  deferred=null;
+  const b=document.getElementById('installBanner'); if(b) b.classList.remove('show');
+  majBoutonsInstall();
+  toast('✓ Application ARM installée');
+});
+// UN SEUL CLIC : déclenche l'invite native si disponible, sinon les instructions adaptées
+function installerApp(){
+  if(estInstallee()){ toast('✓ Application déjà installée'); return; }
+  if(deferred){
+    deferred.prompt();
+    deferred.userChoice.then(c=>{
+      toast(c && c.outcome==='accepted' ? '✓ Installation en cours…' : 'Installation annulée');
+      deferred=null;
+      const b=document.getElementById('installBanner'); if(b) b.classList.remove('show');
+      majBoutonsInstall();
+    });
+    return;
+  }
+  // Navigateurs sans invite programmable (iPhone/iPad Safari)
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    toast('📲 iPhone : touchez Partager ⬆️ puis « Sur l\'écran d\'accueil »');
+  }else{
+    toast('📲 Menu du navigateur ⋮ puis « Installer l\'application »');
+  }
+}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    // Vérifie une mise à jour à chaque chargement
+    reg.update().catch(()=>{});
+    // Si une nouvelle version est trouvée, on l'active dès qu'elle est prête
+    reg.addEventListener('updatefound', ()=>{
+      const sw=reg.installing;
+      if(!sw) return;
+      sw.addEventListener('statechange', ()=>{
+        if(sw.state==='installed' && navigator.serviceWorker.controller){
+          sw.postMessage('SKIP_WAITING');
+        }
+      });
+    });
+  }).catch(()=>{});
+  // Quand la nouvelle version prend le contrôle, on recharge la page une seule fois
+  let swRefreshed=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(swRefreshed) return; swRefreshed=true; window.location.reload();
+  });
+}
+majBoutonsInstall();
 
 /* Hooks */
 document.getElementById('adhSearch').addEventListener('input', renderAdh);
