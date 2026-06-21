@@ -265,6 +265,134 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
   .hero{background:#fff;color:#000;padding:0;border:0}
   .hero p,.hero h2{color:#000}
 }
+
+/* ============================================================
+   DESIGN MÉDIA PROFESSIONNEL (couche "plateforme média")
+   Préfixe pm- pour ne pas entrer en conflit avec l'existant.
+   ============================================================ */
+/* Masthead pro */
+header.top{background:rgba(255,253,248,.94)}
+.pm-utility{border-bottom:1px solid var(--line);background:var(--bg);font-size:.78rem}
+.pm-utility-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 20px;flex-wrap:wrap}
+.pm-utility .date{font-family:var(--mono);color:var(--vert-d);font-weight:600;font-size:.72rem;letter-spacing:.04em}
+.pm-utility .links{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.pm-utility .links a,.pm-utility .links button{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:0;cursor:pointer}
+.pm-utility .links a:hover,.pm-utility .links button:hover{color:var(--vert)}
+.pm-utility .live{color:var(--rouge);display:inline-flex;align-items:center;gap:.35rem;font-weight:600}
+.pm-utility .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rouge);animation:blink 1.4s infinite}
+.pm-masthead{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;padding:14px 20px}
+.pm-mast-left,.pm-mast-right{display:flex;gap:.4rem;align-items:center}
+.pm-mast-right{justify-content:flex-end}
+.pm-logo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.15rem;cursor:pointer}
+.pm-logo .lm{display:flex;align-items:center;gap:.55rem}
+.pm-logo img{width:46px;height:46px}
+.pm-logo .lt{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,4vw,2.1rem);line-height:.95;color:var(--vert-d);letter-spacing:-.01em}
+.pm-logo .tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pm-icon{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:var(--vert-d);background:transparent;border:0;cursor:pointer;font-size:1.1rem}
+.pm-icon:hover{background:var(--bg-alt)}
+.pm-sub{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:var(--vert);color:#fff;padding:.5rem .9rem;border-radius:999px;border:0;cursor:pointer}
+/* Nav rubriques pro */
+nav.menu{gap:0}
+/* Menu pages en panneau déroulant (toutes tailles), ouvert par ☰ */
+nav.menu{display:none;position:absolute;top:100%;left:0;right:0;z-index:60;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.08);flex-direction:column;padding:10px;max-height:70vh;overflow:auto}
+nav.menu.open{display:flex}
+header.top{position:sticky;top:0;z-index:55}
+.pm-icon.hambtn{display:inline-flex}
+@media(max-width:980px){
+  nav.menu{top:100%}
+}
+.pm-nav{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.pm-nav-inner{max-width:1280px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 20px}
+.pm-nav-inner::-webkit-scrollbar{display:none}
+.pm-nav-inner button{background:none;border:0;font-family:var(--sans);font-size:.82rem;font-weight:500;padding:.8rem .85rem;white-space:nowrap;color:var(--muted);position:relative;cursor:pointer}
+.pm-nav-inner button:first-child{padding-left:0}
+.pm-nav-inner button:hover{color:var(--vert-d)}
+.pm-nav-inner button.active{color:var(--vert);font-weight:600}
+.pm-nav-inner button.active::after{content:"";position:absolute;left:.85rem;right:.85rem;bottom:-1px;height:2px;background:var(--vert)}
+.pm-nav-inner button.is-red{color:var(--rouge);font-weight:600}
+/* Ticker dernière minute */
+.flash-bar{background:var(--rouge)}
+/* Magazine hero */
+.pm-hero{display:grid;grid-template-columns:2fr 1fr;gap:2.5rem;padding:2rem 0 2.5rem;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.pm-hero{grid-template-columns:1fr;gap:1.5rem}}
+.pm-hero-main{cursor:pointer;display:flex;flex-direction:column;gap:.85rem}
+.pm-hero-img{aspect-ratio:16/10;border-radius:4px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.pm-hero-img .lbl{position:absolute;bottom:.7rem;left:.7rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);padding:.25rem .55rem;border-radius:2px;backdrop-filter:blur(3px)}
+.pm-kicker{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--vert)}
+.pm-hero-title{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,4vw,3rem);line-height:1.06;letter-spacing:-.015em;color:var(--text);margin:.3rem 0}
+.pm-hero-dek{font-family:var(--display);font-weight:300;font-size:1.05rem;color:var(--muted);max-width:60ch;line-height:1.5}
+.pm-meta{display:flex;gap:.6rem;align-items:center;font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.05em;flex-wrap:wrap}
+.pm-meta .au{color:var(--vert-d);font-weight:600}
+.pm-hero-side{display:flex;flex-direction:column;gap:1.1rem;border-left:1px solid var(--line);padding-left:2rem}
+@media(max-width:900px){.pm-hero-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:1.3rem}}
+.pm-side-card{cursor:pointer;display:flex;flex-direction:column;gap:.4rem;padding-bottom:1.1rem;border-bottom:1px solid var(--line)}
+.pm-side-card:last-child{border-bottom:0;padding-bottom:0}
+.pm-side-card h4{font-family:var(--display);font-weight:600;font-size:1.1rem;line-height:1.2;color:var(--text);margin:0}
+.pm-side-card:hover h4{color:var(--vert)}
+/* Rubrique sections */
+.pm-rubrique{padding:2.4rem 0;border-bottom:1px solid var(--line)}
+.pm-rub-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.6rem;gap:1rem;flex-wrap:wrap}
+.pm-rub-title{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:.7rem;color:var(--text)}
+.pm-rub-title .acc{display:inline-block;width:7px;height:26px;border-radius:1px;background:var(--vert)}
+.pm-rub-title.r .acc{background:var(--rouge)}.pm-rub-title.y .acc{background:var(--jaune)}
+.pm-rub-link{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:none;border:0;cursor:pointer}
+.pm-rub-link:hover{color:var(--vert)}
+.pm-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}
+.pm-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+@media(max-width:900px){.pm-grid3,.pm-grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pm-grid3,.pm-grid4{grid-template-columns:1fr}}
+.pm-card{cursor:pointer;display:flex;flex-direction:column;gap:.6rem}
+.pm-card-img{aspect-ratio:4/3;border-radius:3px;position:relative;overflow:hidden;background-size:cover;background-position:center;transition:transform .25s}
+.pm-card:hover .pm-card-img{transform:translateY(-2px)}
+.pm-card-cat{position:absolute;top:.6rem;left:.6rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;background:var(--card);color:var(--vert-d);padding:.25rem .55rem;border-radius:2px}
+.pm-card-title{font-family:var(--display);font-weight:600;font-size:1.08rem;line-height:1.25;color:var(--text)}
+.pm-card:hover .pm-card-title{color:var(--vert)}
+.pm-card-dek{color:var(--muted);font-size:.88rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pm-card-meta{font-family:var(--mono);font-size:.66rem;color:var(--muted);letter-spacing:.05em}
+.pm-dual{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;padding:2.4rem 0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.pm-dual{grid-template-columns:1fr;gap:1.8rem}}
+.pm-list-item{display:flex;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--rule-soft,var(--line));cursor:pointer}
+.pm-list-item:last-child{border-bottom:0}
+.pm-list-num{font-family:var(--mono);font-size:.85rem;font-weight:600;color:var(--vert);width:26px;flex-shrink:0}
+.pm-list-item h4{font-family:var(--display);font-weight:500;font-size:1rem;line-height:1.3;margin:0;color:var(--text)}
+.pm-list-item:hover h4{color:var(--vert)}
+.pm-list-meta{font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:.2rem}
+/* Bandeau mouvement (CTA) */
+.pm-cta{background:linear-gradient(135deg,var(--vert-d),var(--vert));color:#fff;padding:2.6rem 0;border-radius:14px;margin:2.2rem 0;position:relative;overflow:hidden;border-left:4px solid var(--jaune)}
+.pm-cta-in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.pm-cta h3{font-family:var(--display);font-size:clamp(1.5rem,3vw,2.2rem);font-weight:600;margin:0 0 .4rem}
+.pm-cta p{margin:0;opacity:.9;max-width:46ch}
+.pm-cta .acts{display:flex;gap:.6rem;flex-wrap:wrap}
+.pm-cta .acts button{padding:.8rem 1.3rem;border-radius:10px;border:0;font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.pm-cta .acts .y{background:var(--jaune);color:var(--vert-d)}
+.pm-cta .acts .w{background:#fff;color:var(--vert-d)}
+/* Bloc Web TV / Radio pro */
+.pm-live{background:#0a1a10;color:#f4f2ea;padding:2.4rem 0;border-radius:14px;margin:2.2rem 0}
+.pm-live-in{max-width:1280px;margin:0 auto;padding:0 24px}
+.pm-live h3{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;color:#fff;margin:0 0 1.4rem}
+.pm-live h3 em{font-style:italic;font-weight:300;color:var(--jaune)}
+.pm-live-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:760px){.pm-live-grid{grid-template-columns:1fr}}
+.pm-player{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:1.3rem}
+.pm-player .ptype{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.pm-player .pnow{font-family:var(--display);font-size:1.3rem;font-weight:500;color:#fff;margin:.3rem 0}
+/* Article reader modal */
+.pm-reader-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none;justify-content:center;align-items:flex-start;overflow:auto;padding:2rem 1rem}
+.pm-reader-ov.show{display:flex}
+.pm-reader{background:var(--bg);max-width:760px;width:100%;border-radius:8px;overflow:hidden;margin:auto;position:relative}
+.pm-reader-hero{aspect-ratio:16/9;position:relative;background-size:cover;background-position:center;background-color:var(--vert-d)}
+.pm-reader-close{position:absolute;top:1rem;right:1rem;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center;z-index:2;border:0;cursor:pointer;backdrop-filter:blur(4px)}
+.pm-reader-body{padding:2rem clamp(1.5rem,4vw,3rem) 3rem}
+.pm-reader-body h1{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.5rem);font-weight:600;line-height:1.1;letter-spacing:-.015em;margin:.6rem 0 1rem;color:var(--text)}
+.pm-reader-meta{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;color:var(--muted);padding-bottom:1.2rem;margin-bottom:1.4rem;border-bottom:1px solid var(--line)}
+.pm-reader-content{font-family:var(--display);font-weight:300;font-size:1.12rem;line-height:1.75;color:var(--text);white-space:pre-wrap}
+.pm-reader-share{display:flex;gap:.5rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.pm-reader-share .lbl{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:.4rem}
+.pm-sh{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;border:0;cursor:pointer;text-decoration:none;font-size:.95rem}
+.pm-empty{text-align:center;padding:2rem;color:var(--muted);font-size:.9rem}
+@media(max-width:980px){
+  .pm-nav{display:block}
+}
 </style>
 </head>
 <body>
@@ -284,52 +412,79 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 </div>
 <div id="google_translate_element" style="position:absolute;left:-9999px"></div>
 
-<header class="top">
-  <div class="bar">
-    <div class="brand">
-      <img src="logo.svg" alt="Logo ARM"/>
-      <div>
-        <h1>A.R.M</h1>
-        <small>Alliance pour le Rassemblement Malien</small>
-      </div>
+<div class="pm-utility">
+  <div class="pm-utility-inner">
+    <span class="date" id="pmDate"></span>
+    <div class="links">
+      <button class="live" onclick="go('armtv')">Web TV</button>
+      <button onclick="go('medias')">Radio</button>
+      <button onclick="go('visio')">Débat</button>
+      <button onclick="go('dons')">Soutenir</button>
+      <button onclick="go('redaction')">Espace rédaction →</button>
     </div>
-    <button class="iconbtn hambtn" id="hamb" aria-label="Menu">☰ Menu</button>
-    <nav class="menu" id="menu">
-      <button data-page="accueil" class="active">Accueil</button>
-      <button data-page="programme">Programme</button>
-      <button data-page="membres">Bureau</button>
-      <button data-page="actualites">Actualités</button>
-      <button data-page="evenements">Événements</button>
-      <button data-page="medias">Médias</button>
-      <button data-page="armtv">📺 ARM TV</button>
-      <button data-page="visio">Visio</button>
-      <button data-page="adherents">Adhérents</button>
-      <button data-page="adhesion">Adhérer</button>
-      <button data-page="dons">Soutenir</button>
-      <button data-page="chat">Chat</button>
-      <button data-page="contact">Contact</button>
-      <button data-page="admin" id="adminBtn">🔐 Admin</button>
-    </nav>
   </div>
+</div>
+
+<header class="top">
+  <div class="pm-masthead">
+    <div class="pm-mast-left">
+      <button class="pm-icon hambtn" id="hamb" aria-label="Menu">☰</button>
+      <button class="pm-icon" onclick="go('actualites')" aria-label="Rechercher">🔍</button>
+    </div>
+    <div class="pm-logo" onclick="go('accueil')">
+      <div class="lm">
+        <img src="logo.svg" alt="Logo ARM"/>
+        <span class="lt">A.R.M</span>
+      </div>
+      <span class="tag">Alliance pour le Rassemblement Malien · Bamako</span>
+    </div>
+    <div class="pm-mast-right">
+      <button class="pm-sub" onclick="go('adhesion')">✊ Adhérer</button>
+    </div>
+  </div>
+  <nav class="menu" id="menu">
+    <button data-page="accueil" class="active">Accueil</button>
+    <button data-page="programme">Programme</button>
+    <button data-page="membres">Bureau</button>
+    <button data-page="actualites">Actualités</button>
+    <button data-page="evenements">Événements</button>
+    <button data-page="medias">Médias</button>
+    <button data-page="armtv">📺 ARM TV</button>
+    <button data-page="visio">Visio</button>
+    <button data-page="adherents">Adhérents</button>
+    <button data-page="adhesion">Adhérer</button>
+    <button data-page="dons">Soutenir</button>
+    <button data-page="chat">Chat</button>
+    <button data-page="redaction">✍️ Rédaction</button>
+    <button data-page="contact">Contact</button>
+    <button data-page="admin" id="adminBtn">🔐 Admin</button>
+  </nav>
 </header>
+
+<div class="pm-nav">
+  <div class="pm-nav-inner" id="pmNav">
+    <button class="active" onclick="goRubrique('Tout',this)">À la une</button>
+    <button onclick="goRubrique('Mali',this)">National</button>
+    <button onclick="goRubrique('AES',this)">AES</button>
+    <button onclick="goRubrique('Afrique',this)">Afrique</button>
+    <button onclick="goRubrique('International',this)">International</button>
+    <button onclick="goRubrique('Politique',this)">Politique</button>
+    <button onclick="goRubrique('Économie',this)">Économie</button>
+    <button onclick="goRubrique('Culture',this)">Culture</button>
+    <button onclick="goRubrique('Sport',this)">Sport</button>
+    <button onclick="go('armtv')">📺 Web TV / Radio</button>
+    <button class="is-red" onclick="go('visio')">🔴 Débat en direct</button>
+  </div>
+</div>
 
 <main>
 
 <!-- ACCUEIL -->
 <section class="page active" id="page-accueil">
-  <div class="hero">
-    <div class="hero-wrap">
-      <span class="devise">FRATERNITÉ • LIBERTÉ • ÉGALITÉ</span>
-      <h2 id="heroTitle">Ensemble pour un Mali uni, fraternel et prospère</h2>
-      <p class="lead" id="heroLead">L'Alliance pour le Rassemblement Malien (ARM) est un mouvement apolitique, indépendant et citoyen, voué à promouvoir les valeurs de solidarité, d'unité et de développement de notre cher Mali. Rejoignez-nous, soutenez-nous, agissons ensemble.</p>
-      <div class="cta">
-        <button class="b1" onclick="go('adhesion')">✊ Adhérer maintenant</button>
-        <button class="b2" onclick="go('dons')">💛 Soutenir l'ARM</button>
-        <button class="b3" onclick="go('programme')">📜 Notre Programme</button>
-      </div>
-    </div>
-  </div>
+  <!-- Hero magazine (article à la une) -->
+  <div class="pm-hero" id="pmHero"></div>
 
+  <!-- Indicateurs du mouvement -->
   <div class="grid c4" style="margin-top:24px">
     <div class="stat"><div><div class="n" id="kpi-adh">0</div><div class="l">Adhérents</div></div></div>
     <div class="stat"><div><div class="n" id="kpi-act">0</div><div class="l">Actualités publiées</div></div></div>
@@ -337,19 +492,46 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
     <div class="stat"><div><div class="n" id="kpi-don">0 FCFA</div><div class="l">Soutien total reçu</div></div></div>
   </div>
 
-  <div class="grid c2" style="margin-top:22px">
-    <div class="card">
-      <h4>📰 Dernière actualité</h4>
-      <div id="home-news"><p class="muted">Aucune actualité publiée pour le moment.</p></div>
-      <button class="btn alt sm" onclick="go('actualites')">Voir toutes les actualités →</button>
-    </div>
-    <div class="card">
-      <h4>📅 Prochain événement</h4>
-      <div id="home-evt"><p class="muted">Aucun événement programmé.</p></div>
-      <button class="btn alt sm" onclick="go('evenements')">Tous les événements →</button>
+  <!-- Rubriques (National, AES, Afrique, International, Politique, Économie, Culture…) -->
+  <div id="pmRubriques"></div>
+
+  <!-- Bandeau mouvement -->
+  <div class="pm-cta">
+    <div class="pm-cta-in">
+      <div>
+        <span class="pm-kicker" style="color:var(--jaune)">Fraternité • Liberté • Égalité</span>
+        <h3>Rejoignez l'Alliance pour le Rassemblement Malien</h3>
+        <p>Un mouvement citoyen au service d'un Mali uni, fraternel et prospère. Adhérez, soutenez, mobilisez-vous.</p>
+      </div>
+      <div class="acts">
+        <button class="y" onclick="go('adhesion')">✊ Adhérer</button>
+        <button class="w" onclick="go('dons')">💛 Soutenir</button>
+      </div>
     </div>
   </div>
 
+  <!-- Web TV / Radio -->
+  <div class="pm-live">
+    <div class="pm-live-in">
+      <h3>En direct <em>avec l'ARM</em></h3>
+      <div class="pm-live-grid">
+        <div class="pm-player">
+          <div class="ptype">📺 ARM TV — Web TV</div>
+          <div class="pnow">Télévision du mouvement</div>
+          <p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l'ARM.</p>
+          <button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go('armtv')">Regarder ARM TV →</button>
+        </div>
+        <div class="pm-player">
+          <div class="ptype">📻 ARM Radio</div>
+          <div class="pnow">Radio web du mouvement</div>
+          <p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Émissions, podcasts et débats en direct.</p>
+          <button class="pm-sub" style="background:#fff;color:var(--vert-d)" onclick="go('medias')">Écouter la radio →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Newsletter -->
   <div class="newsletter">
     <h4>📬 Restez informé(e)</h4>
     <p style="margin:0;opacity:.95">Inscrivez-vous à la lettre d'information ARM pour recevoir actualités, événements et appels à mobilisation.</p>
@@ -360,11 +542,10 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
     </form>
   </div>
 
+  <!-- Aperçu programme -->
   <div class="card" style="margin-top:22px">
     <h4>📜 Aperçu du programme ARM</h4>
-    <div id="home-prog" style="white-space:pre-wrap;color:#222;max-height:240px;overflow:hidden;position:relative">
-      <div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,#fff)"></div>
-    </div>
+    <div id="home-prog" style="white-space:pre-wrap;color:var(--text);max-height:240px;overflow:hidden;position:relative"></div>
     <button class="btn alt sm" onclick="go('programme')">Lire le programme complet →</button>
   </div>
 </section>
@@ -631,7 +812,54 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
   </div>
 </section>
 
-<!-- ADMIN LOGIN + DASHBOARD -->
+<!-- RÉDACTION (espace journalistes) -->
+<section class="page" id="page-redaction">
+  <div id="journoLogin">
+    <div class="h-section"><h3>✍️ Salle de Rédaction</h3><span class="sub">Espace réservé à l'équipe éditoriale</span></div>
+    <div class="card" style="max-width:480px;margin:0 auto">
+      <p>Connexion réservée aux journalistes, correcteurs, éditeurs et rédacteurs en chef de l'ARM. Les comptes sont créés par l'administrateur.</p>
+      <form onsubmit="event.preventDefault();loginJourno()">
+        <div><label>Identifiant</label><input type="text" id="jUser" autocomplete="username" required/></div>
+        <div style="margin-top:10px"><label>Mot de passe</label><input type="password" id="jPass" autocomplete="current-password" required/></div>
+        <button class="btn" type="submit" style="margin-top:14px">🔓 Se connecter</button>
+        <p id="jErr" style="color:var(--rouge);margin-top:10px;display:none">Identifiants incorrects ou compte suspendu.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="journoDash" style="display:none">
+    <div class="h-section">
+      <h3>✍️ Salle de Rédaction</h3>
+      <span class="sub" id="journoWho"></span>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <span id="journoBadge"></span>
+      <button class="btn sm warn right" onclick="logoutJourno()">Se déconnecter</button>
+    </div>
+
+    <div class="card" style="margin-bottom:18px" id="journoEditor">
+      <h4>📝 Rédiger un article</h4>
+      <input type="hidden" id="dId"/>
+      <div><label>Titre</label><input type="text" id="dTitre"/></div>
+      <div style="margin-top:8px"><label>Catégorie</label>
+        <select id="dCat"><option>Communiqué</option><option>Mali</option><option>AES</option><option>Afrique</option><option>International</option><option>Politique</option><option>Économie</option><option>Sécurité & Défense</option><option>Société</option><option>Culture</option><option>Sport</option><option>Santé</option><option>Éducation</option><option>Technologie</option><option>Environnement</option><option>Mobilisation</option><option>Campagne</option></select>
+      </div>
+      <div style="margin-top:8px"><label>Image (URL, optionnel)</label><input type="url" id="dImg"/></div>
+      <div style="margin-top:8px"><label>Contenu</label><textarea id="dTxt" style="min-height:200px"></textarea></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt" onclick="sauverBrouillon()">💾 Enregistrer brouillon</button>
+        <button class="btn" onclick="soumettreArticle()">📤 Soumettre pour révision</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>📋 Fil rédactionnel</h4>
+      <div class="tabs" id="journoTabs"></div>
+      <div id="draftsList"></div>
+    </div>
+  </div>
+</section>
+
 <section class="page" id="page-admin">
   <div id="adminLogin">
     <div class="h-section"><h3>🔐 Espace Administrateur</h3><span class="sub">Accès sécurisé</span></div>
@@ -657,6 +885,7 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
         <button data-adm="contenu">🏠 Page d'accueil</button>
         <button data-adm="programme">📜 Programme</button>
         <button data-adm="bureau">👥 Bureau exécutif</button>
+        <button data-adm="journos">✍️ Journalistes</button>
         <button data-adm="actu">📰 Actualités</button>
         <button data-adm="flash">🚨 Flash Info</button>
         <button data-adm="comments">💬 Commentaires</button>
@@ -729,6 +958,25 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
             <hr class="s"/>
             <h4>Bureau actuel</h4>
             <div id="aBureauList"></div>
+          </div>
+        </div>
+
+        <div class="admin-pane" data-pane="journos" style="display:none">
+          <div class="card">
+            <h4>✍️ Gérer l'équipe rédactionnelle</h4>
+            <p class="muted" style="font-size:12px">Créez les comptes des membres de la rédaction. Chacun se connecte dans l'espace « ✍️ Rédaction » avec son identifiant et son mot de passe.</p>
+            <div class="form-row">
+              <div><label>Nom complet *</label><input type="text" id="jNom"/></div>
+              <div><label>Rôle *</label><select id="jRole"><option value="journaliste">Journaliste</option><option value="correcteur">Correcteur</option><option value="editeur">Éditeur</option><option value="redacteur">Rédacteur en chef</option></select></div>
+            </div>
+            <div class="form-row">
+              <div><label>Identifiant *</label><input type="text" id="jId" placeholder="ex: amadou"/></div>
+              <div><label>Mot de passe *</label><input type="text" id="jMdp" placeholder="mot de passe"/></div>
+            </div>
+            <button class="btn" onclick="ajouterJourno()">➕ Créer / Mettre à jour le compte</button>
+            <hr class="s"/>
+            <h4>Équipe actuelle</h4>
+            <div id="aJournoList"></div>
           </div>
         </div>
 
@@ -990,6 +1238,14 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
   </div>
 </div>
 
+<!-- Lecteur d'article (style magazine) -->
+<div class="pm-reader-ov" id="pmReaderOv">
+  <div class="pm-reader">
+    <div class="pm-reader-hero" id="pmReaderHero"><button class="pm-reader-close" onclick="closeArticle()">×</button></div>
+    <div class="pm-reader-body" id="pmReaderBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
@@ -1039,7 +1295,7 @@ const DEFAULT = {
     { id:'b6', nom:"Sokona Keita", fonc:"Trésorière", prof:"Sage-femme", adr:"Bamako, Sebenikoro, Mali", tel:"+223 75 17 99 20", mail:"", img:"" }
   ],
   actu: [], evt: [], medias: [], adh: [], dons: [], msgs: [], chat: [], newsletter: [],
-  flash: "", comments: [], podcasts: [],
+  flash: "", comments: [], podcasts: [], journalists: [], drafts: [],
   auth: { user: 'bouadiakite', pass: 'boua1985' },
   seq: 1
 };
@@ -1056,6 +1312,9 @@ if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
 if(state.podcasts===undefined) state.podcasts=[];
+if(state.journalists===undefined) state.journalists=[];
+if(state.drafts===undefined) state.drafts=[];
+window.journoSession = null; // session journaliste courante
 
 /* ==================== ROUTING ==================== */
 function go(p){
@@ -1066,10 +1325,14 @@ function go(p){
   window.scrollTo({top:0, behavior:'smooth'});
   if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
   if(p==='admin' && state.auth.logged) showDash();
+  if(p==='redaction' && window.journoSession) showJournoDash();
 }
 document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
 window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(h) go(h); });
+/* Fermeture du lecteur d'article */
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeArticle(); });
+(function(){ const ov=document.getElementById('pmReaderOv'); if(ov) ov.addEventListener('click', e=>{ if(e.target===ov) closeArticle(); }); })();
 
 /* ==================== TOAST / MODAL ==================== */
 function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'),2400); }
@@ -1122,22 +1385,150 @@ function renderArmRadio(){
 
 /* ==================== RENDU ==================== */
 function renderAccueil(){
-  document.getElementById('heroTitle').textContent = state.cfg.titre;
-  document.getElementById('heroLead').textContent  = state.cfg.lead;
-  document.getElementById('kpi-adh').textContent = state.adh.length;
-  document.getElementById('kpi-act').textContent = state.actu.length;
-  document.getElementById('kpi-evt').textContent = state.evt.filter(e=>!e.date || new Date(e.date)>=new Date()).length;
+  const set=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+  set('kpi-adh', state.adh.length);
+  set('kpi-act', state.actu.length);
+  set('kpi-evt', state.evt.filter(e=>!e.date || new Date(e.date)>=new Date()).length);
   const total = state.dons.filter(d=>d.devise==='XOF').reduce((s,d)=>s+(+d.montant||0),0);
-  document.getElementById('kpi-don').textContent = total.toLocaleString('fr-FR')+' FCFA';
-  const lastA = [...state.actu].sort((a,b)=>b.date-a.date)[0];
-  document.getElementById('home-news').innerHTML = lastA
-    ? `<span class="tag v">${escape(lastA.cat)}</span><h5 style="margin:6px 0">${escape(lastA.titre)}</h5><div class="meta">${fmtDate(lastA.date)}</div><p>${nl2br((lastA.txt||'').slice(0,200))}${(lastA.txt||'').length>200?'…':''}</p>`
-    : '<p class="muted">Aucune actualité publiée pour le moment.</p>';
-  const upc = [...state.evt].filter(e=>!e.date || new Date(e.date)>=new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-  document.getElementById('home-evt').innerHTML = upc
-    ? `<span class="tag j">${escape(upc.type||'Événement')}</span><h5 style="margin:6px 0">${escape(upc.titre)}</h5><div class="meta">${fmtDT(upc.date)} — ${escape(upc.lieu||'')}</div><p>${nl2br((upc.txt||'').slice(0,180))}${(upc.txt||'').length>180?'…':''}</p>`
-    : '<p class="muted">Aucun événement programmé.</p>';
-  document.getElementById('home-prog').innerHTML = nl2br((state.programme||'').slice(0,800)) + '<div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,#fff)"></div>';
+  set('kpi-don', total.toLocaleString('fr-FR')+' FCFA');
+  const hp=document.getElementById('home-prog');
+  if(hp) hp.innerHTML = (state.programme && state.programme.trim())
+    ? nl2br(state.programme.slice(0,800)) + '<div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--bg))"></div>'
+    : '<p class="muted">Le programme sera publié prochainement.</p>';
+  renderHeroMagazine();
+  renderRubriques();
+}
+
+/* Image de secours (dégradé tricolore) si l'article n'a pas de photo */
+function artBg(a){
+  if(a && a.img) return `background-image:url('${escape(a.img)}')`;
+  const grads=['linear-gradient(135deg,#0a5a22,#0f7a2e)','linear-gradient(135deg,#8a6a14,#f4c419)','linear-gradient(135deg,#8c1020,#c8102e)','linear-gradient(135deg,#0a3d18,#2a6a8a)'];
+  const i=(a&&a.id?String(a.id).length:0)%grads.length;
+  return grads[i];
+}
+function artDek(a){
+  const t=(a.txt||'').replace(/\s+/g,' ').trim();
+  return t.length>150?t.slice(0,150)+'…':t;
+}
+
+/* Hero magazine : article à la une + colonne latérale */
+function renderHeroMagazine(){
+  const box=document.getElementById('pmHero'); if(!box) return;
+  const arts=[...state.actu].sort((a,b)=>b.date-a.date);
+  if(!arts.length){
+    box.innerHTML='<div class="pm-empty" style="grid-column:1/-1">📰 Les actualités publiées apparaîtront ici. Publiez votre premier article depuis l\'espace Admin ou Rédaction.</div>';
+    return;
+  }
+  const feat=arts[0]; const side=arts.slice(1,5);
+  box.innerHTML=`
+    <article class="pm-hero-main" onclick="openArticle('${feat.id}')">
+      <div class="pm-hero-img" style="${artBg(feat)}"><span class="lbl">${escape(feat.cat||'Actualité')}</span></div>
+      <span class="pm-kicker">À la une · ${escape(feat.cat||'Actualité')}</span>
+      <h2 class="pm-hero-title">${escape(feat.titre)}</h2>
+      <p class="pm-hero-dek">${escape(artDek(feat))}</p>
+      <div class="pm-meta"><span class="au">${escape(feat.auteur||'La rédaction ARM')}</span><span>·</span><span>${fmtDate(feat.date)}</span></div>
+    </article>
+    <aside class="pm-hero-side">
+      ${side.length?side.map(a=>`
+        <div class="pm-side-card" onclick="openArticle('${a.id}')">
+          <span class="pm-kicker">${escape(a.cat||'Actualité')}</span>
+          <h4>${escape(a.titre)}</h4>
+          <div class="pm-list-meta">${escape(a.auteur||'ARM')} · ${fmtDate(a.date)}</div>
+        </div>`).join('')
+      :'<div class="pm-empty">Bientôt d\'autres articles.</div>'}
+    </aside>`;
+}
+
+/* Carte article réutilisable */
+function pmCard(a){
+  return `<article class="pm-card" onclick="openArticle('${a.id}')">
+    <div class="pm-card-img" style="${artBg(a)}"><span class="pm-card-cat">${escape(a.cat||'Actualité')}</span></div>
+    <h3 class="pm-card-title">${escape(a.titre)}</h3>
+    <p class="pm-card-dek">${escape(artDek(a))}</p>
+    <div class="pm-card-meta">${escape(a.auteur||'ARM')} · ${fmtDate(a.date)}</div>
+  </article>`;
+}
+
+/* Rubriques de la page d'accueil, alimentées par les catégories */
+const RUBRIQUES = [
+  {cat:'Mali', label:'National', acc:''},
+  {cat:'AES', label:'AES — Sahel', acc:'y'},
+  {cat:'Afrique', label:'Afrique', acc:''},
+  {cat:'International', label:'International', acc:''},
+  {cat:'Politique', label:'Politique', acc:'r'},
+  {cat:'Économie', label:'Économie', acc:'y'},
+  {cat:'Culture', label:'Culture', acc:''},
+  {cat:'Sport', label:'Sport', acc:'y'}
+];
+function renderRubriques(){
+  const box=document.getElementById('pmRubriques'); if(!box) return;
+  const sorted=[...state.actu].sort((a,b)=>b.date-a.date);
+  let html='';
+  RUBRIQUES.forEach(r=>{
+    const items=sorted.filter(a=>(a.cat||'')===r.cat).slice(0,3);
+    if(!items.length) return; // on n'affiche que les rubriques qui ont des articles
+    html+=`<section class="pm-rubrique">
+      <div class="pm-rub-head">
+        <h2 class="pm-rub-title ${r.acc}"><span class="acc"></span>${escape(r.label)}</h2>
+        <button class="pm-rub-link" onclick="goRubrique('${r.cat}')">Tout voir →</button>
+      </div>
+      <div class="pm-grid3">${items.map(pmCard).join('')}</div>
+    </section>`;
+  });
+  box.innerHTML=html;
+}
+
+/* Navigation par rubrique : va à la page Actualités filtrée */
+function goRubrique(cat, btnEl){
+  document.querySelectorAll('#pmNav button').forEach(b=>b.classList.remove('active'));
+  if(btnEl) btnEl.classList.add('active');
+  actuFilter = cat;
+  go('actualites');
+  if(typeof renderActu==='function') renderActu();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* Lecteur d'article (modal) */
+function openArticle(id){
+  const a=state.actu.find(x=>String(x.id)===String(id)); if(!a) return;
+  document.getElementById('pmReaderHero').style.cssText = 'aspect-ratio:16/9;position:relative;'+artBg(a)+';background-size:cover;background-position:center';
+  const coms=(state.comments||[]).filter(c=>c.art===a.id && c.ok);
+  document.getElementById('pmReaderBody').innerHTML=`
+    <span class="pm-kicker">${escape(a.cat||'Actualité')}</span>
+    <h1>${escape(a.titre)}</h1>
+    <div class="pm-reader-meta"><span class="au" style="color:var(--vert-d);font-weight:600">${escape(a.auteur||'La rédaction ARM')}</span><span>·</span><span>${fmtDate(a.date)}</span></div>
+    ${a.img?`<img src="${escape(a.img)}" style="width:100%;border-radius:6px;margin-bottom:1.2rem"/>`:''}
+    <div class="pm-reader-content">${nl2br(a.txt||'')}</div>
+    <div class="pm-reader-share">
+      <span class="lbl">Partager</span>
+      <a class="pm-sh" style="background:#1877f2" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}">f</a>
+      <a class="pm-sh" style="background:#000" target="_blank" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(a.titre)}">𝕏</a>
+      <a class="pm-sh" style="background:#25d366" target="_blank" href="https://wa.me/?text=${encodeURIComponent(a.titre)}">✆</a>
+    </div>
+    <div style="margin-top:1.6rem">
+      <h4 style="font-family:var(--display);font-size:1.2rem;color:var(--vert-d);margin-bottom:.6rem">💬 Commentaires (${coms.length})</h4>
+      ${coms.map(c=>`<div class="comment"><div class="cwho">${escape(c.who)}</div><div>${nl2br(c.txt)}</div></div>`).join('')||'<p class="muted" style="font-size:.9rem">Soyez le premier à réagir.</p>'}
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <input type="text" id="pmcn-${a.id}" placeholder="Votre nom" style="max-width:140px"/>
+        <input type="text" id="pmct-${a.id}" placeholder="Votre commentaire…" style="flex:1;min-width:160px"/>
+        <button class="btn sm" onclick="pmPostComment('${a.id}')">Envoyer</button>
+      </div>
+      <p class="muted" style="font-size:11px;margin-top:4px">Les commentaires sont publiés après validation par la modération.</p>
+    </div>`;
+  document.getElementById('pmReaderOv').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function pmPostComment(id){
+  const who=(val('pmcn-'+id)||'Anonyme');
+  const txt=val('pmct-'+id);
+  if(!txt){ toast('⚠️ Écrivez un commentaire'); return; }
+  state.comments.push({ id:'c'+Date.now(), art:id, who, txt, t:Date.now(), ok:false });
+  save(); toast('✓ Commentaire envoyé (en attente de validation)');
+  openArticle(id);
+}
+function closeArticle(){
+  document.getElementById('pmReaderOv').classList.remove('show');
+  document.body.style.overflow='';
 }
 function renderProgramme(){ document.getElementById('prog-content').innerHTML = nl2br(state.programme||''); }
 function renderBureau(){
@@ -1505,6 +1896,7 @@ function renderAdmin(){
   }
   const pl=document.getElementById('aPodList');
   if(pl){ pl.innerHTML = state.podcasts.length ? state.podcasts.map(p=>`<div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><strong>🎙️ ${escape(p.titre)}</strong>${p.dur?` <span class="muted" style="font-size:12px">· ${escape(p.dur)}</span>`:''}<br><span class="muted" style="font-size:12px">${escape(p.url)}</span><br><button class="btn sm warn" onclick="suppPodcast('${p.id}')" style="margin-top:6px">🗑️ Supprimer</button></div>`).join('') : '<p class="muted">Aucun podcast</p>'; }
+  renderJournosAdmin();
 }
 function saveAccueil(){ state.cfg.titre=val('cfgTitre'); state.cfg.lead=val('cfgLead'); save(); toast('✓ Page d\'accueil mise à jour'); renderAll(); }
 function saveProg(){ state.programme = document.getElementById('cfgProg').value; save(); toast('✓ Programme publié'); renderAll(); }
@@ -1518,6 +1910,172 @@ function ajouterPodcast(){
 function suppPodcast(id){ if(!confirm('Supprimer ce podcast ?'))return; state.podcasts=state.podcasts.filter(x=>x.id!==id); save(); renderAll(); }
 function validerComment(id){ const c=state.comments.find(x=>x.id===id); if(c){ c.ok=true; save(); toast('✓ Commentaire validé'); renderAll(); } }
 function suppComment(id){ state.comments=state.comments.filter(x=>x.id!==id); save(); toast('🗑️ Commentaire supprimé'); renderAll(); }
+
+/* ==================== WORKFLOW RÉDACTIONNEL ==================== */
+const ROLE_LABELS = { journaliste:'Journaliste', correcteur:'Correcteur', editeur:'Éditeur', redacteur:'Rédacteur en chef' };
+const STATUT_LABELS = { brouillon:'Brouillon', revision:'En révision', pret:'Prêt à publier', publie:'Publié' };
+
+/* --- Gestion des comptes (admin) --- */
+function ajouterJourno(){
+  const nom=val('jNom'), role=val('jRole'), id=val('jId').toLowerCase(), mdp=val('jMdp');
+  if(!nom||!id||!mdp){ toast('⚠️ Nom, identifiant et mot de passe requis'); return; }
+  const exist = state.journalists.find(j=>j.id===id);
+  if(exist){ exist.nom=nom; exist.role=role; exist.mdp=mdp; exist.actif=true; toast('✓ Compte mis à jour'); }
+  else { state.journalists.push({ id, nom, role, mdp, actif:true, date:Date.now() }); toast('✓ Compte créé'); }
+  save();
+  ['jNom','jId','jMdp'].forEach(k=>document.getElementById(k).value='');
+  renderJournosAdmin();
+}
+function toggleJourno(id){
+  const j=state.journalists.find(x=>x.id===id); if(!j) return;
+  j.actif=!j.actif; save(); toast(j.actif?'✓ Compte réactivé':'⏸️ Compte suspendu'); renderJournosAdmin();
+}
+function suppJourno(id){
+  if(!confirm('Supprimer définitivement ce compte ?'))return;
+  state.journalists=state.journalists.filter(x=>x.id!==id); save(); renderJournosAdmin();
+}
+function editJourno(id){
+  const j=state.journalists.find(x=>x.id===id); if(!j) return;
+  document.getElementById('jNom').value=j.nom; document.getElementById('jRole').value=j.role;
+  document.getElementById('jId').value=j.id; document.getElementById('jMdp').value=j.mdp;
+  toast('✏️ Édition : '+j.nom);
+}
+function renderJournosAdmin(){
+  const box=document.getElementById('aJournoList'); if(!box) return;
+  box.innerHTML = state.journalists.length ? state.journalists.map(j=>`
+    <div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;${j.actif?'':'opacity:.55'}">
+      <div class="avatar" style="width:42px;height:42px;font-size:15px">${initials(j.nom)}</div>
+      <div style="flex:1"><strong>${escape(j.nom)}</strong> <span class="tag v">${ROLE_LABELS[j.role]||j.role}</span><br>
+        <span class="muted" style="font-size:12px">Identifiant : ${escape(j.id)} · Mot de passe : ${escape(j.mdp)}</span>
+        ${!j.actif?'<span class="tag r" style="margin-left:6px">Suspendu</span>':''}</div>
+      <button class="btn sm alt" onclick="editJourno('${j.id}')">✏️</button>
+      <button class="btn sm ${j.actif?'gold':''}" onclick="toggleJourno('${j.id}')">${j.actif?'⏸️':'▶️'}</button>
+      <button class="btn sm warn" onclick="suppJourno('${j.id}')">🗑️</button>
+    </div>`).join('') : '<p class="muted">Aucun compte créé. Ajoutez votre premier journaliste ci-dessus.</p>';
+}
+
+/* --- Connexion journaliste --- */
+function loginJourno(){
+  const u=val('jUser').toLowerCase(), p=val('jPass');
+  const j=state.journalists.find(x=>x.id===u && x.mdp===p && x.actif);
+  if(j){ window.journoSession=j; document.getElementById('jErr').style.display='none'; showJournoDash(); }
+  else { document.getElementById('jErr').style.display='block'; }
+}
+function logoutJourno(){
+  window.journoSession=null;
+  document.getElementById('journoLogin').style.display='block';
+  document.getElementById('journoDash').style.display='none';
+  document.getElementById('jUser').value=''; document.getElementById('jPass').value='';
+}
+function showJournoDash(){
+  const j=window.journoSession; if(!j) return;
+  document.getElementById('journoLogin').style.display='none';
+  document.getElementById('journoDash').style.display='block';
+  document.getElementById('journoWho').textContent = j.nom;
+  document.getElementById('journoBadge').innerHTML = '<span class="tag v">'+(ROLE_LABELS[j.role]||j.role)+'</span>';
+  renderJournoTabs(); renderDrafts();
+}
+
+/* --- Création / soumission d'articles --- */
+function sauverBrouillon(){
+  const j=window.journoSession; if(!j) return;
+  const id=val('dId')||'d'+Date.now();
+  const titre=val('dTitre'), cat=val('dCat'), img=val('dImg'), txt=val('dTxt');
+  if(!titre||!txt){ toast('⚠️ Titre et contenu requis'); return; }
+  const exist=state.drafts.find(d=>d.id===id);
+  if(exist){ exist.titre=titre; exist.cat=cat; exist.img=img; exist.txt=txt; exist.maj=Date.now(); }
+  else { state.drafts.push({ id, titre, cat, img, txt, statut:'brouillon', auteur:j.id, auteurNom:j.nom, date:Date.now(), maj:Date.now(), histo:[{r:j.nom,a:'Brouillon créé',t:Date.now()}] }); }
+  save(); toast('💾 Brouillon enregistré'); resetEditor(); renderDrafts();
+}
+function soumettreArticle(){
+  const j=window.journoSession; if(!j) return;
+  const id=val('dId')||'d'+Date.now();
+  const titre=val('dTitre'), cat=val('dCat'), img=val('dImg'), txt=val('dTxt');
+  if(!titre||!txt){ toast('⚠️ Titre et contenu requis'); return; }
+  let d=state.drafts.find(x=>x.id===id);
+  if(!d){ d={ id, titre, cat, img, txt, statut:'brouillon', auteur:j.id, auteurNom:j.nom, date:Date.now(), maj:Date.now(), histo:[] }; state.drafts.push(d); }
+  else { d.titre=titre; d.cat=cat; d.img=img; d.txt=txt; d.maj=Date.now(); }
+  d.statut='revision'; d.histo.push({r:j.nom,a:'Soumis pour révision',t:Date.now()});
+  save(); toast('📤 Article soumis pour révision'); resetEditor(); renderDrafts();
+}
+function resetEditor(){ ['dId','dTitre','dImg','dTxt'].forEach(k=>{const e=document.getElementById(k);if(e)e.value='';}); }
+function editDraft(id){
+  const d=state.drafts.find(x=>x.id===id); if(!d) return;
+  document.getElementById('dId').value=d.id; document.getElementById('dTitre').value=d.titre;
+  document.getElementById('dCat').value=d.cat; document.getElementById('dImg').value=d.img||'';
+  document.getElementById('dTxt').value=d.txt;
+  document.getElementById('journoEditor').scrollIntoView({behavior:'smooth'});
+  toast('✏️ Édition : '+d.titre);
+}
+
+/* --- Transitions de workflow selon le rôle --- */
+function avancerArticle(id){
+  const j=window.journoSession; if(!j) return;
+  const d=state.drafts.find(x=>x.id===id); if(!d) return;
+  if(d.statut==='revision' && (j.role==='correcteur'||j.role==='editeur'||j.role==='redacteur')){
+    d.statut='pret'; d.histo.push({r:j.nom,a:'Validé (relecture)',t:Date.now()});
+    save(); toast('✓ Article validé et transmis'); renderDrafts(); return;
+  }
+  if(d.statut==='pret' && (j.role==='editeur'||j.role==='redacteur')){
+    publierDraft(d); return;
+  }
+  toast('⚠️ Action non autorisée pour votre rôle');
+}
+function renvoyerArticle(id){
+  const j=window.journoSession; if(!j) return;
+  const d=state.drafts.find(x=>x.id===id); if(!d) return;
+  d.statut='brouillon'; d.histo.push({r:j.nom,a:'Renvoyé à l\'auteur',t:Date.now()});
+  save(); toast('↩️ Article renvoyé à l\'auteur'); renderDrafts();
+}
+function publierDraft(d){
+  // Transfère le brouillon vers les actualités publiques
+  state.actu.push({ id:'a'+Date.now(), date:Date.now(), titre:d.titre, cat:d.cat, img:d.img, txt:d.txt, auteur:d.auteurNom });
+  d.statut='publie'; d.histo.push({r:window.journoSession.nom,a:'PUBLIÉ',t:Date.now()});
+  save(); toast('🎉 Article publié sur le site !');
+  notifierLocale('📰 Nouvelle actualité ARM', d.titre);
+  try{ injectArticleSchema(); pingIndexNow([SITE_URL+'/', SITE_URL+'/#actualites']); }catch(e){}
+  renderDrafts(); renderAll();
+}
+function suppDraft(id){
+  if(!confirm('Supprimer ce brouillon ?'))return;
+  state.drafts=state.drafts.filter(x=>x.id!==id); save(); renderDrafts();
+}
+
+/* --- Affichage du fil rédactionnel filtré par onglet --- */
+let journoTab='tous';
+function renderJournoTabs(){
+  const box=document.getElementById('journoTabs'); if(!box) return;
+  const tabs=[['tous','Tous'],['brouillon','Mes brouillons'],['revision','En révision'],['pret','Prêts'],['publie','Publiés']];
+  box.innerHTML=tabs.map(t=>`<button class="${journoTab===t[0]?'active':''}" onclick="setJournoTab('${t[0]}')">${t[1]}</button>`).join('');
+}
+function setJournoTab(t){ journoTab=t; renderJournoTabs(); renderDrafts(); }
+function renderDrafts(){
+  const box=document.getElementById('draftsList'); if(!box) return;
+  const j=window.journoSession; if(!j){ box.innerHTML=''; return; }
+  let list=[...state.drafts].sort((a,b)=>b.maj-a.maj);
+  // Un journaliste ne voit que ses propres brouillons ; les autres rôles voient tout
+  if(j.role==='journaliste') list=list.filter(d=>d.auteur===j.id);
+  if(journoTab!=='tous') list=list.filter(d=>d.statut===journoTab);
+  if(!list.length){ box.innerHTML='<p class="muted">Aucun article dans cette catégorie.</p>'; return; }
+  box.innerHTML=list.map(d=>{
+    const stTag = d.statut==='publie'?'v':d.statut==='pret'?'j':d.statut==='revision'?'r':'';
+    let actions='';
+    // Boutons selon rôle + statut
+    if(d.statut==='brouillon' && (d.auteur===j.id || j.role!=='journaliste')) actions+=`<button class="btn sm alt" onclick="editDraft('${d.id}')">✏️ Éditer</button> `;
+    if(d.statut==='revision' && (j.role==='correcteur'||j.role==='editeur'||j.role==='redacteur')){ actions+=`<button class="btn sm" onclick="avancerArticle('${d.id}')">✓ Valider</button> <button class="btn sm warn" onclick="renvoyerArticle('${d.id}')">↩️ Renvoyer</button> `; }
+    if(d.statut==='pret' && (j.role==='editeur'||j.role==='redacteur')){ actions+=`<button class="btn sm gold" onclick="avancerArticle('${d.id}')">🚀 Publier</button> `; }
+    if(d.statut!=='publie' && (d.auteur===j.id || j.role==='redacteur')) actions+=`<button class="btn sm warn" onclick="suppDraft('${d.id}')">🗑️</button>`;
+    const histo = d.histo && d.histo.length ? d.histo.slice(-3).map(h=>`${escape(h.r)} — ${escape(h.a)} (${fmtDT(h.t)})`).join('<br>') : '';
+    return `<div style="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
+      <div class="row"><span class="tag v">${escape(d.cat)}</span><span class="tag ${stTag}">${STATUT_LABELS[d.statut]||d.statut}</span><span class="muted right" style="font-size:12px">par ${escape(d.auteurNom)}</span></div>
+      <h5 style="margin:8px 0 4px;font-family:var(--display);color:var(--vert-d)">${escape(d.titre)}</h5>
+      <div class="muted" style="font-size:13px">${nl2br((d.txt||'').slice(0,160))}${(d.txt||'').length>160?'…':''}</div>
+      ${histo?`<div class="muted" style="font-size:11px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">📜 ${histo}</div>`:''}
+      <div style="margin-top:10px">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
 function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.tvUrl=val('pTvUrl'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmTv(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
@@ -1765,6 +2323,13 @@ document.getElementById('chatName').addEventListener('input', renderChat);
 function init(){
   popRegions('adhRegion'); popRegions('adhFilterRegion', true); majMontants();
   document.getElementById('yr').textContent = new Date().getFullYear();
+  const pmd=document.getElementById('pmDate');
+  if(pmd){
+    const d=new Date();
+    const jours=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+    const mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    pmd.textContent = jours[d.getDay()]+' '+d.getDate()+' '+mois[d.getMonth()]+' '+d.getFullYear()+' · Bamako';
+  }
   renderAll();
   const h=location.hash.slice(1); if(h && document.getElementById('page-'+h)) go(h);
 }
