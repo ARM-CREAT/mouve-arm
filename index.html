@@ -1310,7 +1310,7 @@ const DEFAULT = {
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     tvUrl: "",
-    tvChannel: "",
+    tvChannel: "UCos3GblFbh5WAErVXYWe3Jw",
     radioUrl: ""
   },
   programme: window.ARM_PROGRAMME || "",
@@ -1336,7 +1336,7 @@ var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.tvUrl===undefined) state.cfg.tvUrl='';
-if(state.cfg.tvChannel===undefined) state.cfg.tvChannel='';
+if(!state.cfg.tvChannel) state.cfg.tvChannel='UCos3GblFbh5WAErVXYWe3Jw';
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
