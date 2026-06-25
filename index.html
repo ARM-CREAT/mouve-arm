@@ -1178,7 +1178,10 @@ header.top{position:sticky;top:0;z-index:55}
             </div>
             <hr class="s"/>
             <h4>📺 ARM TV & 📻 Radio</h4>
+            <div><label>🔴 Chaîne YouTube ARM — connexion permanente (recommandé)</label><input type="text" id="pTvChannel" placeholder="ID de chaîne (UCxxxxxxxx…) ou lien youtube.com/channel/UC…"/></div>
+            <p class="muted" style="font-size:11px;margin:4px 0 10px">Une fois renseigné, dès que vous lancez un direct sur YouTube, il s'affiche <strong>automatiquement</strong> sur ARM TV — sans rien recoller. Pour trouver votre ID : ouvrez votre chaîne YouTube → la barre d'adresse affiche <strong>youtube.com/channel/UC…</strong> → copiez tout le lien ici.</p>
             <div><label>Lien ARM TV (YouTube ou Facebook Live)</label><input type="url" id="pTvUrl" placeholder="https://www.youtube.com/watch?v=..."/></div>
+            <p class="muted" style="font-size:11px;margin:4px 0 10px">Optionnel — utilisé seulement si la chaîne ci-dessus n'est pas renseignée (ex. diffusion Facebook).</p>
             <div style="margin-top:8px"><label>Lien ARM Radio (YouTube, lien .mp3, ou stream)</label><input type="url" id="pRadioUrl" placeholder="https://..."/></div>
             <p class="muted" style="font-size:12px;margin-top:6px">💡 Collez l'URL de votre direct YouTube ou Facebook. Laissez vide pour masquer.</p>
             <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer</button>
@@ -1307,6 +1310,7 @@ const DEFAULT = {
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     tvUrl: "",
+    tvChannel: "",
     radioUrl: ""
   },
   programme: window.ARM_PROGRAMME || "",
@@ -1332,6 +1336,7 @@ var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.tvUrl===undefined) state.cfg.tvUrl='';
+if(state.cfg.tvChannel===undefined) state.cfg.tvChannel='';
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
@@ -1386,11 +1391,26 @@ function ytEmbed(url){
   if(url.includes('facebook.com')) return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(url)+'&show_text=false';
   return '';
 }
+/* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
+function ytChannelId(input){
+  if(!input) return '';
+  input=String(input).trim();
+  if(/^UC[\w-]{20,}$/.test(input)) return input;            // déjà un ID de chaîne
+  const m=input.match(/channel\/(UC[\w-]{20,})/);            // URL .../channel/UC…
+  if(m) return m[1];
+  return '';                                                // @handle ou /c/ : non convertible sans clé API
+}
+/* Embed PERMANENT : affiche automatiquement le direct en cours de la chaîne */
+function ytChannelLiveEmbed(input){
+  const id=ytChannelId(input);
+  return id ? 'https://www.youtube.com/embed/live_stream?channel='+id+'&autoplay=1&rel=0' : '';
+}
 function renderArmTv(){
   const box=document.getElementById('armtvLive'); if(!box) return;
-  const embed=ytEmbed(state.cfg.tvUrl);
+  // Priorité : connexion permanente à la chaîne (direct automatique) puis lien manuel
+  const embed = ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
   if(embed){
-    box.innerHTML='<div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>';
+    box.innerHTML='<div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'+(state.cfg.tvChannel?'<p class="muted" style="font-size:12px;margin-top:8px">📡 Connecté en permanence à la chaîne YouTube ARM — le direct s\'affiche automatiquement dès que vous diffusez.</p>':'');
   } else {
     box.innerHTML='<div style="background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:60px">📺</div><div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Bientôt en direct</div><div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">Diffusion en cours de configuration</div></div>';
   }
@@ -1410,7 +1430,7 @@ function renderArmRadio(){
 function renderHomeLive(){
   const tv=document.getElementById('pmHomeTv');
   if(tv){
-    const e=ytEmbed(state.cfg.tvUrl);
+    const e=ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
     tv.innerHTML = e
       ? '<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'
       : '<div class="pnow">Télévision du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l\'ARM.</p><button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go(\'armtv\')">Regarder ARM TV →</button>';
@@ -1974,6 +1994,7 @@ function showDash(){
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
   if(document.getElementById('pTvUrl')) document.getElementById('pTvUrl').value = state.cfg.tvUrl||'';
+  if(document.getElementById('pTvChannel')) document.getElementById('pTvChannel').value = state.cfg.tvChannel||'';
   if(document.getElementById('pRadioUrl')) document.getElementById('pRadioUrl').value = state.cfg.radioUrl||'';
   renderAdmin();
 }
@@ -2223,7 +2244,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.tvUrl=val('pTvUrl'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmTv(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.tvUrl=val('pTvUrl'); state.cfg.tvChannel=val('pTvChannel'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmTv(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
