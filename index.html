@@ -113,7 +113,7 @@ nav.menu button.active{background:var(--vert);color:#fff}
   .hambtn{display:inline-flex}
 }
 .hero{position:relative;background:linear-gradient(150deg,#0a3a1c 0%,#0f7a2e 78%);color:#fff;padding:64px 20px 72px;overflow:hidden;border-bottom:4px solid var(--jaune)}
-.hero::before{content:"";position:absolute;inset:0;background:
+.hero::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:
   radial-gradient(circle at 18% 28%, rgba(255,255,255,.07) 0 3px, transparent 3px),
   radial-gradient(circle at 60% 70%, rgba(244,196,25,.10) 0 3px, transparent 3px);
   background-size:40px 40px,56px 56px;opacity:.9}
@@ -183,7 +183,7 @@ table.tbl th,table.tbl td{padding:11px 13px;text-align:left;border-bottom:1px so
 table.tbl th{background:var(--bg-alt);color:var(--vert-d);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-family:var(--mono)}
 table.tbl tr:last-child td{border-bottom:0}
 table.tbl tr:hover td{background:rgba(15,122,46,.03)}
-.modal{position:fixed;inset:0;background:rgba(10,30,18,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:18px;backdrop-filter:blur(3px)}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,30,18,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:18px;backdrop-filter:blur(3px)}
 .modal.open{display:flex}
 .modal-box{background:var(--card);border-radius:var(--r);max-width:520px;width:100%;padding:24px;max-height:90vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.32);border-top:4px solid var(--vert)}
 .modal-box h3{margin:0 0 12px;font-family:var(--display);font-weight:600;color:var(--vert-d)}
@@ -228,7 +228,7 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 .gallery .item img,.gallery .item video{width:100%;height:140px;object-fit:cover;background:#000}
 .gallery .item .cap{padding:9px;font-size:12px;color:var(--muted)}
 .adh-card{width:340px;background:linear-gradient(135deg,#0a3a1c 0%,#0f7a2e 58%,#f4c419 100%);color:#fff;border-radius:16px;padding:20px;font-family:var(--sans);box-shadow:0 8px 30px rgba(0,0,0,.2);position:relative;overflow:hidden}
-.adh-card::before{content:"";position:absolute;inset:0;background:url('logo.svg') no-repeat center right;background-size:200px;opacity:.10}
+.adh-card::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:url('logo.svg') no-repeat center right;background-size:200px;opacity:.10}
 .adh-card .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative}
 .adh-card .h img{width:42px;height:42px;background:#fff;border-radius:8px;padding:3px}
 .adh-card .h strong{font-size:14px;letter-spacing:1px;font-family:var(--display)}
@@ -377,7 +377,7 @@ header.top{position:sticky;top:0;z-index:55}
 .pm-player .ptype{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .pm-player .pnow{font-family:var(--display);font-size:1.3rem;font-weight:500;color:#fff;margin:.3rem 0}
 /* Article reader modal */
-.pm-reader-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none;justify-content:center;align-items:flex-start;overflow:auto;padding:2rem 1rem}
+.pm-reader-ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:400;display:none;justify-content:center;align-items:flex-start;overflow:auto;padding:2rem 1rem}
 .pm-reader-ov.show{display:flex}
 .pm-reader{background:var(--bg);max-width:760px;width:100%;border-radius:8px;overflow:hidden;margin:auto;position:relative}
 .pm-reader-hero{aspect-ratio:16/9;position:relative;background-size:cover;background-position:center;background-color:var(--vert-d)}
@@ -390,6 +390,12 @@ header.top{position:sticky;top:0;z-index:55}
 .pm-reader-share .lbl{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:.4rem}
 .pm-sh{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;border:0;cursor:pointer;text-decoration:none;font-size:.95rem}
 .pm-empty{text-align:center;padding:2rem;color:var(--muted);font-size:.9rem}
+/* Repli universel : anciens navigateurs (vieux iOS/Safari, Android) sans aspect-ratio */
+@supports not (aspect-ratio: 1 / 1){
+  .pm-hero-img{height:0;padding-bottom:62.5%}
+  .pm-card-img{height:0;padding-bottom:75%}
+  .pm-reader-hero{height:0;padding-bottom:56.25%}
+}
 @media(max-width:980px){
   .pm-nav{display:block}
 }
@@ -601,7 +607,7 @@ header.top{position:sticky;top:0;z-index:55}
   </div>
   <div class="card">
     <div id="armtvLive">
-      <div style="background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+      <div style="background:#000;border-radius:12px;aspect-ratio:16/9;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
         <div style="font-size:60px">📺</div>
         <div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Configuration requise</div>
         <div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">L'administrateur doit définir le lien de diffusion dans Admin → Paramètres</div>
@@ -634,7 +640,7 @@ header.top{position:sticky;top:0;z-index:55}
 <div class="pm-reader-ov" id="ytPlayerOv">
   <div class="pm-reader" style="max-width:900px">
     <button class="pm-reader-close" onclick="fermerYtVideo()" style="background:rgba(0,0,0,.6)">×</button>
-    <div id="ytPlayerBox" style="aspect-ratio:16/9;background:#000"></div>
+    <div id="ytPlayerBox" style="position:relative;width:100%;padding-bottom:56.25%;height:0;background:#000"></div>
     <div class="pm-reader-body" style="padding:1.2rem 1.5rem 1.8rem"><h1 id="ytPlayerTitle" style="font-size:1.3rem;margin:0"></h1></div>
   </div>
 </div>
@@ -1428,9 +1434,9 @@ function renderArmTv(){
   // Priorité : connexion permanente à la chaîne (direct automatique) puis lien manuel
   const embed = ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
   if(embed){
-    box.innerHTML='<div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'+(state.cfg.tvChannel?'<p class="muted" style="font-size:12px;margin-top:8px">📡 Connecté en permanence à la chaîne YouTube ARM — le direct s\'affiche automatiquement dès que vous diffusez.</p>':'');
+    box.innerHTML='<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'+(state.cfg.tvChannel?'<p class="muted" style="font-size:12px;margin-top:8px">📡 Connecté en permanence à la chaîne YouTube ARM — le direct s\'affiche automatiquement dès que vous diffusez.</p>':'');
   } else {
-    box.innerHTML='<div style="background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:60px">📺</div><div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Bientôt en direct</div><div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">Diffusion en cours de configuration</div></div>';
+    box.innerHTML='<div style="background:#000;border-radius:12px;aspect-ratio:16/9;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:60px">📺</div><div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Bientôt en direct</div><div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">Diffusion en cours de configuration</div></div>';
   }
 }
 function renderArmRadio(){
@@ -1439,7 +1445,7 @@ function renderArmRadio(){
   if(!url){ box.innerHTML='<p class="muted">Radio bientôt disponible. (Configuration par l\'administrateur)</p>'; return; }
   const embed=ytEmbed(url);
   if(embed){
-    box.innerHTML='<div style="position:relative;aspect-ratio:16/9;max-width:480px;border-radius:10px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
+    box.innerHTML='<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;max-width:480px;border-radius:10px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
   } else {
     box.innerHTML='<audio controls style="width:100%;margin-top:8px"><source src="'+escape(url)+'"/>Votre navigateur ne supporte pas la lecture audio.</audio>';
   }
@@ -1490,7 +1496,7 @@ function renderYtVideos(){
     </article>`).join('');
 }
 function ouvrirYtVideo(id, title){
-  document.getElementById('ytPlayerBox').innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>';
+  document.getElementById('ytPlayerBox').innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>';
   document.getElementById('ytPlayerTitle').textContent=title||'';
   document.getElementById('ytPlayerOv').classList.add('show');
   document.body.style.overflow='hidden';
@@ -1536,14 +1542,14 @@ function renderHomeLive(){
   if(tv){
     const e=ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
     tv.innerHTML = e
-      ? '<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'
+      ? '<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'
       : '<div class="pnow">Télévision du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l\'ARM.</p><button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go(\'armtv\')">Regarder ARM TV →</button>';
   }
   const ra=document.getElementById('pmHomeRadio');
   if(ra){
     const url=state.cfg.radioUrl; const e=ytEmbed(url);
     if(e){
-      ra.innerHTML='<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
+      ra.innerHTML='<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
     } else if(url){
       ra.innerHTML='<div class="pnow">Radio web du mouvement</div><audio controls style="width:100%;margin-top:.6rem"><source src="'+escape(url)+'"/></audio>';
     } else {
@@ -1660,7 +1666,7 @@ function goRubrique(cat, btnEl){
 /* Lecteur d'article (modal) */
 function openArticle(id){
   const a=state.actu.find(x=>String(x.id)===String(id)); if(!a) return;
-  document.getElementById('pmReaderHero').style.cssText = 'aspect-ratio:16/9;position:relative;'+artBg(a)+';background-size:cover;background-position:center';
+  document.getElementById('pmReaderHero').style.cssText = 'position:relative;width:100%;padding-bottom:56.25%;height:0;'+artBg(a)+';background-size:cover;background-position:center';
   const coms=(state.comments||[]).filter(c=>c.art===a.id && c.ok);
   document.getElementById('pmReaderBody').innerHTML=`
     <span class="pm-kicker">${escape(a.cat||'Actualité')}</span>
@@ -1822,7 +1828,7 @@ function renderPodcasts(){
   box.innerHTML = state.podcasts.map(p=>{
     const embed=ytEmbed(p.url);
     const player = embed
-      ? `<div style="position:relative;aspect-ratio:16/9;max-width:420px;border-radius:8px;overflow:hidden;background:#000;margin-top:8px"><iframe src="${embed}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div>`
+      ? `<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;max-width:420px;border-radius:8px;overflow:hidden;background:#000;margin-top:8px"><iframe src="${embed}" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div>`
       : `<audio controls style="width:100%;margin-top:8px"><source src="${escape(p.url)}"/></audio>`;
     return `<div style="padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg)">
       <div style="display:flex;gap:12px;align-items:center"><div class="pico" style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--vert),var(--jaune));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🎙️</div>
