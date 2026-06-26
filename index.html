@@ -1506,6 +1506,22 @@ function fermerYtVideo(){
   document.getElementById('ytPlayerOv').classList.remove('show');
   document.body.style.overflow='';
 }
+function uploadsPlaylistId(){
+  const ch=(state.cfg.tvChannel||'').trim();
+  return /^UC[\w-]{20,}$/.test(ch) ? 'UU'+ch.slice(2) : '';
+}
+/* Solution garantie (sans serveur) : lecteur de playlist = toutes les vidéos de la chaîne */
+function renderUploadsPlaylist(msg){
+  const box=document.getElementById('ytVideos'); const st=document.getElementById('ytStatus');
+  const pl=uploadsPlaylistId();
+  if(!box) return;
+  if(!pl){ if(st) st.textContent='Chaîne YouTube non configurée.'; return; }
+  box.innerHTML='<div style="grid-column:1/-1;position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#000">'+
+    '<iframe src="https://www.youtube.com/embed/videoseries?list='+pl+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>';
+  // les filtres par catégorie ne s'appliquent pas au lecteur de playlist
+  const f=document.getElementById('ytFilters'); if(f) f.style.display='none';
+  if(st) st.innerHTML = msg || '▶️ Toutes les vidéos de la chaîne ARM, en lecture directe.';
+}
 function chargerYtVideos(force){
   const box=document.getElementById('ytVideos'); const st=document.getElementById('ytStatus');
   if(!box) return;
@@ -1513,8 +1529,10 @@ function chargerYtVideos(force){
   if(!force){
     try{
       const c=JSON.parse(localStorage.getItem('arm_yt_cache')||'null');
-      if(c && Array.isArray(c.videos) && (Date.now()-c.t)<600000){
-        _ytVideos=c.videos; _ytLoaded=true; renderYtVideos();
+      if(c && Array.isArray(c.videos) && c.videos.length && (Date.now()-c.t)<600000){
+        _ytVideos=c.videos; _ytLoaded=true;
+        const f=document.getElementById('ytFilters'); if(f) f.style.display='';
+        renderYtVideos();
         if(st) st.textContent='';
         return;
       }
@@ -1524,16 +1542,18 @@ function chargerYtVideos(force){
   const ch=(state.cfg.tvChannel||'').trim();
   const url='/api/youtube'+(ch?('?channel='+encodeURIComponent(ch)):'');
   fetch(url).then(r=>r.json()).then(d=>{
-    if(d && d.ok && Array.isArray(d.videos)){
+    if(d && d.ok && Array.isArray(d.videos) && d.videos.length){
       _ytVideos=d.videos; _ytLoaded=true;
       try{ localStorage.setItem('arm_yt_cache', JSON.stringify({t:Date.now(),videos:d.videos})); }catch(e){}
+      const f=document.getElementById('ytFilters'); if(f) f.style.display='';
       renderYtVideos();
-      if(st) st.textContent = d.videos.length? '' : 'Aucune vidéo publiée pour le moment.';
+      if(st) st.textContent='';
     }else{
-      if(st) st.innerHTML='⚠️ Les vidéos s\'afficheront une fois le site déployé sur Vercel (la passerelle <code>/api/youtube</code> doit être en ligne).';
+      // Passerelle indisponible ou vide => solution garantie : lecteur de playlist
+      renderUploadsPlaylist();
     }
   }).catch(()=>{
-    if(st) st.innerHTML='⚠️ Vidéos indisponibles ici. Sur le site en ligne (Vercel), elles se chargeront automatiquement.';
+    renderUploadsPlaylist();
   });
 }
 /* Lecteurs Web TV / Radio sur la page d'accueil : direct si configuré, sinon invitation */
