@@ -1,47 +1,63 @@
 /* ===================================================================
-   Passerelle ARM TV — lit le flux public de la chaîne YouTube
-   et le renvoie en JSON (côté serveur => pas de problème CORS,
-   pas de clé API, pas de quota).
+   Passerelle ARM TV — lit le flux public de la chaine YouTube
+   et le renvoie en JSON (cote serveur => pas de probleme CORS,
+   pas de cle API, pas de quota).
+   Format CommonJS = compatible avec Vercel meme sans package.json.
    Accessible sur :  https://VOTRE-SITE/api/youtube
-   Option :          /api/youtube?channel=UCxxxx (autre chaîne)
+   Option :          /api/youtube?channel=UCxxxx (autre chaine)
 =================================================================== */
-export default async function handler(req, res) {
-  const channel =
+module.exports = async function handler(req, res) {
+  var channel =
     (req.query && req.query.channel) || 'UCos3GblFbh5WAErVXYWe3Jw';
-  const feed =
+  var feed =
     'https://www.youtube.com/feeds/videos.xml?channel_id=' +
     encodeURIComponent(channel);
 
-  const decode = (s) =>
-    (s || '')
+  function decode(s) {
+    return (s || '')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
       .replace(/&#39;/g, "'")
       .replace(/&quot;/g, '"');
+  }
+  function pick(block, re) {
+    var m = block.match(re);
+    return m ? m[1] : '';
+  }
 
   try {
-    const r = await fetch(feed, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    const xml = await r.text();
-    const videos = [];
-    const blocks = xml.split('<entry>').slice(1);
-    for (const b of blocks) {
-      const vid = (b.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
-      if (!vid) continue;
-      const title = decode((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
-      const published = (b.match(/<published>([^<]+)<\/published>/) || [])[1] || '';
-      const thumb =
-        (b.match(/<media:thumbnail url="([^"]+)"/) || [])[1] ||
-        'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
-      const desc = decode((b.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || '');
-      videos.push({ id: vid, title, published, thumb, desc });
+    var r = await fetch(feed, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (compatible; ARM-TV/1.0; +https://mouve-arm.vercel.app)'
+      }
+    });
+    if (!r.ok) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.status(200).json({ ok: false, error: 'feed status ' + r.status, videos: [] });
+      return;
     }
-    // Cache CDN : 10 min, rafraîchi en arrière-plan
+    var xml = await r.text();
+    var videos = [];
+    var blocks = xml.split('<entry>').slice(1);
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var vid = pick(b, /<yt:videoId>([^<]+)<\/yt:videoId>/);
+      if (!vid) continue;
+      var title = decode(pick(b, /<title>([\s\S]*?)<\/title>/));
+      var published = pick(b, /<published>([^<]+)<\/published>/);
+      var thumb =
+        pick(b, /<media:thumbnail url="([^"]+)"/) ||
+        'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
+      var desc = decode(pick(b, /<media:description>([\s\S]*?)<\/media:description>/));
+      videos.push({ id: vid, title: title, published: published, thumb: thumb, desc: desc });
+    }
     res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1800');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.status(200).json({ ok: true, channel, count: videos.length, videos });
+    res.status(200).json({ ok: true, channel: channel, count: videos.length, videos: videos });
   } catch (e) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.status(200).json({ ok: false, error: String(e && e.message || e), videos: [] });
+    res.status(200).json({ ok: false, error: String((e && e.message) || e), videos: [] });
   }
-}
+};
