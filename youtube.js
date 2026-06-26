@@ -8,7 +8,7 @@
 =================================================================== */
 module.exports = async function handler(req, res) {
   var channel =
-    (req.query && req.query.channel) || 'UCos3GblFbh5WAErVXYWe3Jw';
+    (req.query && req.query.channel) || 'UC6bqJe0p5d-I27TmyTxMAOg';
   var feed =
     'https://www.youtube.com/feeds/videos.xml?channel_id=' +
     encodeURIComponent(channel);

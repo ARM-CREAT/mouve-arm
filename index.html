@@ -1333,7 +1333,7 @@ const DEFAULT = {
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     tvUrl: "",
-    tvChannel: "UCos3GblFbh5WAErVXYWe3Jw",
+    tvChannel: "UC6bqJe0p5d-I27TmyTxMAOg",
     radioUrl: ""
   },
   programme: window.ARM_PROGRAMME || "",
@@ -1359,7 +1359,8 @@ var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.tvUrl===undefined) state.cfg.tvUrl='';
-if(!state.cfg.tvChannel) state.cfg.tvChannel='UCos3GblFbh5WAErVXYWe3Jw';
+if(!state.cfg.tvChannel) state.cfg.tvChannel='UC6bqJe0p5d-I27TmyTxMAOg';
+if(state.cfg.tvChannel==='UCos3GblFbh5WAErVXYWe3Jw') state.cfg.tvChannel='UC6bqJe0p5d-I27TmyTxMAOg';
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
@@ -1528,7 +1529,7 @@ function chargerYtVideos(force){
   // Cache local (10 min) pour rapidité et résistance
   if(!force){
     try{
-      const c=JSON.parse(localStorage.getItem('arm_yt_cache')||'null');
+      const c=JSON.parse(localStorage.getItem('arm_yt_cache_v2')||'null');
       if(c && Array.isArray(c.videos) && c.videos.length && (Date.now()-c.t)<600000){
         _ytVideos=c.videos; _ytLoaded=true;
         const f=document.getElementById('ytFilters'); if(f) f.style.display='';
@@ -1544,7 +1545,7 @@ function chargerYtVideos(force){
   fetch(url).then(r=>r.json()).then(d=>{
     if(d && d.ok && Array.isArray(d.videos) && d.videos.length){
       _ytVideos=d.videos; _ytLoaded=true;
-      try{ localStorage.setItem('arm_yt_cache', JSON.stringify({t:Date.now(),videos:d.videos})); }catch(e){}
+      try{ localStorage.setItem('arm_yt_cache_v2', JSON.stringify({t:Date.now(),videos:d.videos})); }catch(e){}
       const f=document.getElementById('ytFilters'); if(f) f.style.display='';
       renderYtVideos();
       if(st) st.textContent='';
