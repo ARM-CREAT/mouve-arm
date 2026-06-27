@@ -64,17 +64,11 @@ window.CLOUD = {
   logout: async () => signOut(auth)
 };
 
-// ---------- Indicateur de connexion ----------
-function indic(text, color='#14a44d') {
-  let el = document.getElementById('cloudIndic');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'cloudIndic';
-    el.style.cssText = 'position:fixed;top:6px;right:6px;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;z-index:1000;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);font-family:sans-serif;cursor:pointer';
-    el.title = 'Cloud Firebase actif';
-    document.body.appendChild(el);
-  }
-  el.style.background = color; el.textContent = text;
+// ---------- Indicateur de connexion (MASQUÉ à la demande) ----------
+// La synchronisation cloud reste totalement active en arrière-plan ;
+// seule la petite étiquette visuelle "☁️ Cloud connecté" est désormais cachée.
+function indic(text, color) {
+  return; // ne rien afficher
 }
 
 // ---------- Attente que index.html soit chargé ----------
@@ -87,9 +81,6 @@ whenReady(() => {
   indic('☁️ Cloud connecté');
 
   // ---------- Écoute temps réel des collections ----------
-  // On garde les défauts locaux (bureau, etc.) tant que le cloud est vide
-  // ET qu'on n'a jamais reçu de données. Une fois des données reçues, on
-  // accepte les vides ultérieurs (= l'admin a tout supprimé volontairement).
   const seenNonEmpty = {};
   Object.entries(COLLS).forEach(([k, coll]) => {
     onSnapshot(collection(db, coll), snap => {
@@ -98,8 +89,6 @@ whenReady(() => {
       if (k === 'chat') arr.sort((a, b) => (a.t || 0) - (b.t || 0));
       else arr.sort((a, b) => (b.date || 0) - (a.date || 0));
       if (arr.length > 0) seenNonEmpty[k] = true;
-      // Première utilisation : si le cloud est vide ET qu'on a des défauts locaux
-      // (cas du bureau), on conserve les défauts au lieu de les effacer.
       if (arr.length === 0 && !seenNonEmpty[k] && k === 'bureau' && (window.state.bureau || []).length > 0) {
         return;
       }
@@ -123,10 +112,8 @@ whenReady(() => {
       const parSnap = await getDoc(parRef);
       if (parSnap.exists()) return; // déjà initialisé
 
-      // Première fois : pousser bureau + programme + cfg locaux vers le cloud
       window.toast?.('🌱 Initialisation du cloud avec les données locales…');
 
-      // Bureau (vérifie si vide côté cloud)
       const bureauSnap = await getDocs(collection(db, 'bureau'));
       if (bureauSnap.empty && (window.state.bureau || []).length > 0) {
         for (const m of window.state.bureau) {
@@ -135,7 +122,6 @@ whenReady(() => {
         }
       }
 
-      // Settings + programme
       await setDoc(parRef, {
         cfg: window.state.cfg || {},
         programme: window.state.programme || '',
@@ -161,7 +147,6 @@ whenReady(() => {
         login.style.display = 'none'; dash.style.display = 'block';
         window.showDash?.();
       }
-      // Initialiser le cloud si c'est la 1ʳᵉ fois
       seedCloudIfFirstTime();
     } else {
       window.state.auth.logged = false;
@@ -181,7 +166,6 @@ whenReady(() => {
   // =============================================================
   const orig = {};
 
-  // ---- AJOUTS ----
   function wrapAdd(name, key) {
     if (!window[name]) return;
     orig[name] = window[name];
@@ -205,22 +189,18 @@ whenReady(() => {
   wrapAdd('publierEvt', 'evt');
   wrapAdd('ajouterMedia', 'medias');
 
-  // ---- BUREAU (ajout ou modification) ----
   if (window.ajouterMembre) {
     orig.ajouterMembre = window.ajouterMembre;
     window.ajouterMembre = function () {
       const before = window.state.bureau.length;
       const formNom = window.val('mNom');
       const formFonc = window.val('mFonc');
-      // Cherche s'il existe déjà un membre avec ce nom+fonction (édition)
       const existing = window.state.bureau.find(x => x.nom === formNom && x.fonc === formFonc);
       orig.ajouterMembre.apply(this);
       const after = window.state.bureau.length;
       if (after > before) {
-        // Ajout
         window.CLOUD.push('bureau', window.state.bureau[after - 1]);
       } else if (existing && existing._cid) {
-        // Modification d'un membre existant déjà cloud-sync
         const updated = window.state.bureau.find(x => x.nom === formNom && x.fonc === formFonc);
         if (updated) {
           const clean = { ...updated }; delete clean._cid;
@@ -230,7 +210,6 @@ whenReady(() => {
     };
   }
 
-  // ---- SUPPRESSIONS ----
   function wrapDel(name, key, finder) {
     if (!window[name]) return;
     orig[name] = window[name];
@@ -263,7 +242,6 @@ whenReady(() => {
     };
   }
 
-  // ---- MISES À JOUR ----
   if (window.confirmerDon) {
     orig.confirmerDon = window.confirmerDon;
     window.confirmerDon = function (i) {
@@ -281,7 +259,6 @@ whenReady(() => {
     };
   }
 
-  // ---- PARAMÈTRES (cfg, programme) ----
   ['saveAccueil', 'saveProg', 'saveParam'].forEach(fn => {
     if (!window[fn]) return;
     orig[fn] = window[fn];
@@ -294,7 +271,6 @@ whenReady(() => {
     };
   });
 
-  // ---- AUTHENTIFICATION via Firebase Auth ----
   if (window.loginAdmin) {
     orig.loginAdmin = window.loginAdmin;
     window.loginAdmin = async function () {
@@ -303,7 +279,6 @@ whenReady(() => {
       const email = u.includes('@') ? u : (u + '@arm-mali.org');
       try {
         await window.CLOUD.login(email, p);
-        // L'observateur onAuthStateChanged ouvrira le tableau de bord
       } catch (e) {
         const err = document.getElementById('admErr');
         if (err) {
