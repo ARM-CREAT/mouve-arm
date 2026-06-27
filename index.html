@@ -2033,16 +2033,44 @@ function ajouterPodcast(){
 }
 function suppPodcast(id){ if(!confirm('Supprimer ce podcast ?'))return; state.podcasts=state.podcasts.filter(x=>x.id!==id); save(); renderAll(); }
 /* ---- Gestion des stations radio ---- */
+let _radioEdit = -1;
 function renderRadiosAdmin(){
   const box=document.getElementById('radiosListAdmin'); if(!box) return;
   const radios=getRadios();
   if(!radios.length){ box.innerHTML='<p class="muted" style="font-size:13px">Aucune station pour le moment.</p>'; return; }
   box.innerHTML=radios.map(function(r,i){
+    if(i===_radioEdit){
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+        '<div class="form-row">'+
+          '<div><label style="font-size:12px">Nom</label><input type="text" id="rEditNom'+i+'" value="'+escape(r.nom||'')+'"/></div>'+
+          '<div><label style="font-size:12px">Lien</label><input type="url" id="rEditUrl'+i+'" value="'+escape(r.url||'')+'"/></div>'+
+        '</div>'+
+        '<div style="margin-top:8px;display:flex;gap:8px">'+
+          '<button class="btn sm" onclick="enregistrerRadio('+i+')">✓ Enregistrer</button>'+
+          '<button class="btn sm warn" onclick="annulerRadioEdit()">✗ Annuler</button>'+
+        '</div></div>';
+    }
     return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'+
       '<strong style="min-width:110px">'+escape(r.nom||('Radio '+(i+1)))+'</strong>'+
       '<span class="muted" style="flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escape(r.url)+'</span>'+
+      '<button class="btn sm" onclick="modifierRadio('+i+')">✏️</button>'+
       '<button class="btn sm warn" onclick="suppRadio('+i+')">🗑️</button></div>';
   }).join('');
+}
+function modifierRadio(i){ _radioEdit=i; renderRadiosAdmin(); }
+function annulerRadioEdit(){ _radioEdit=-1; renderRadiosAdmin(); }
+function enregistrerRadio(i){
+  const nomEl=document.getElementById('rEditNom'+i); const urlEl=document.getElementById('rEditUrl'+i);
+  if(!nomEl||!urlEl) return;
+  const nom=nomEl.value.trim(); const url=urlEl.value.trim();
+  if(!url){ toast('⚠️ Le lien ne peut pas être vide'); return; }
+  if(!state.cfg.radios || !state.cfg.radios.length) state.cfg.radios=getRadios();
+  state.cfg.radios[i]={nom:nom||('Radio '+(i+1)), url:url};
+  state.cfg.radioUrl='';
+  save(); syncRadiosCloud();
+  _radioEdit=-1;
+  toast('✓ Station modifiée');
+  renderRadiosAdmin(); renderArmRadio(); renderHomeLive();
 }
 function syncRadiosCloud(){ if(window.CLOUD && window.CLOUD.saveSettings){ try{ window.CLOUD.saveSettings({cfg:state.cfg, programme:state.programme}); }catch(e){} } }
 function ajouterRadio(){
@@ -2060,6 +2088,7 @@ function suppRadio(i){
   if(!confirm('Retirer cette station ?')) return;
   if(!state.cfg.radios || !state.cfg.radios.length) state.cfg.radios=getRadios();
   state.cfg.radios.splice(i,1);
+  if(_radioEdit===i) _radioEdit=-1;
   save(); syncRadiosCloud();
   toast('🗑️ Station retirée');
   renderRadiosAdmin(); renderArmRadio(); renderHomeLive();
