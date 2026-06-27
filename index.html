@@ -2275,7 +2275,19 @@ let editingMb=null;
 function ajouterMembre(){
   const m={ id: editingMb||('b'+(state.bureau.length+1)+Date.now()), nom:val('mNom'), fonc:val('mFonc'), prof:val('mProf'), adr:val('mAdr'), tel:val('mTel'), mail:val('mMail'), img:val('mImg') };
   if(!m.nom||!m.fonc){ toast('⚠️ Nom et fonction requis'); return; }
-  if(editingMb){ const i=state.bureau.findIndex(x=>x.id===editingMb); if(i>=0) state.bureau[i]=m; editingMb=null; }
+  if(editingMb){
+    const i=state.bureau.findIndex(x=>x.id===editingMb);
+    if(i>=0){
+      if(state.bureau[i]._cid) m._cid=state.bureau[i]._cid; // conserver le lien cloud
+      state.bureau[i]=m;
+      // Mettre à jour le cloud par identifiant (fonctionne même si le NOM change)
+      if(window.CLOUD && window.CLOUD.update && m._cid){
+        var clean=JSON.parse(JSON.stringify(m)); delete clean._cid;
+        window.CLOUD.update('bureau', m._cid, clean);
+      }
+    }
+    editingMb=null;
+  }
   else state.bureau.push(m);
   save(); toast('✓ Bureau mis à jour');
   ['mNom','mFonc','mProf','mAdr','mTel','mMail','mImg'].forEach(k=>document.getElementById(k).value='');
