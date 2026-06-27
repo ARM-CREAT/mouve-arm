@@ -366,7 +366,7 @@ header.top{position:sticky;top:0;z-index:55}
 .pm-cta .acts button{padding:.8rem 1.3rem;border-radius:10px;border:0;font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .pm-cta .acts .y{background:var(--jaune);color:var(--vert-d)}
 .pm-cta .acts .w{background:#fff;color:var(--vert-d)}
-/* Bloc Web TV / Radio pro */
+/* Bloc Radio pro */
 .pm-live{background:#0a1a10;color:#f4f2ea;padding:2.4rem 0;border-radius:14px;margin:2.2rem 0}
 .pm-live-in{max-width:1280px;margin:0 auto;padding:0 24px}
 .pm-live h3{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;color:#fff;margin:0 0 1.4rem}
@@ -423,7 +423,6 @@ header.top{position:sticky;top:0;z-index:55}
     <span class="date" id="pmDate"></span>
     <div class="links">
       <button class="btn-install-pwa" onclick="installerApp()" style="background:var(--vert);color:#fff;padding:.35rem .8rem;border-radius:999px;font-weight:700;display:none">📲 Installer l'app</button>
-      <button class="live" onclick="go('armtv')">Web TV</button>
       <button onclick="go('medias')">Radio</button>
       <button onclick="go('visio')">Débat</button>
       <button onclick="go('dons')">Soutenir</button>
@@ -456,7 +455,6 @@ header.top{position:sticky;top:0;z-index:55}
     <button data-page="actualites">Actualités</button>
     <button data-page="evenements">Événements</button>
     <button data-page="medias">Médias</button>
-    <button data-page="armtv">📺 ARM TV</button>
     <button data-page="visio">Visio</button>
     <button data-page="adherents">Adhérents</button>
     <button data-page="adhesion">Adhérer</button>
@@ -479,7 +477,6 @@ header.top{position:sticky;top:0;z-index:55}
     <button onclick="goRubrique('Économie',this)">Économie</button>
     <button onclick="goRubrique('Culture',this)">Culture</button>
     <button onclick="goRubrique('Sport',this)">Sport</button>
-    <button onclick="go('armtv')">📺 Web TV / Radio</button>
     <button class="is-red" onclick="go('visio')">🔴 Débat en direct</button>
   </div>
 </div>
@@ -517,15 +514,11 @@ header.top{position:sticky;top:0;z-index:55}
     </div>
   </div>
 
-  <!-- Web TV / Radio -->
+  <!-- Radio -->
   <div class="pm-live">
     <div class="pm-live-in">
-      <h3>En direct <em>avec l'ARM</em></h3>
-      <div class="pm-live-grid">
-        <div class="pm-player">
-          <div class="ptype">📺 ARM TV — Web TV</div>
-          <div id="pmHomeTv"></div>
-        </div>
+      <h3>Écoutez <em>ARM Radio</em></h3>
+      <div style="max-width:560px">
         <div class="pm-player">
           <div class="ptype">📻 ARM Radio</div>
           <div id="pmHomeRadio"></div>
@@ -599,52 +592,6 @@ header.top{position:sticky;top:0;z-index:55}
   <div id="media-list" class="gallery"></div>
 </section>
 
-<!-- ARM TV -->
-<section class="page" id="page-armtv">
-  <div class="pm-rub-head" style="margin:6px 0 18px">
-    <h2 class="pm-rub-title"><span class="acc"></span>ARM TV — Web TV</h2>
-    <span class="tag r"><span class="live-dot"></span>Diffusion en direct</span>
-  </div>
-  <div class="card">
-    <div id="armtvLive">
-      <div style="background:#000;border-radius:12px;aspect-ratio:16/9;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
-        <div style="font-size:60px">📺</div>
-        <div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Configuration requise</div>
-        <div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">L'administrateur doit définir le lien de diffusion dans Admin → Paramètres</div>
-      </div>
-    </div>
-    <div style="margin-top:14px">
-      <span class="tag r"><span class="live-dot"></span>Diffusion en direct</span>
-      <p class="muted" style="margin-top:8px">Suivez en direct le journal télévisé, les débats, interviews et reportages de l'Alliance pour le Rassemblement Malien.</p>
-    </div>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <div class="pm-rub-head" style="margin-bottom:12px">
-      <h4 style="margin:0">🎬 Vidéos de la chaîne ARM TV</h4>
-      <button class="pm-rub-link" onclick="chargerYtVideos(true)">↻ Actualiser</button>
-    </div>
-    <div class="cat-filters" id="ytFilters">
-      <button class="active" onclick="setYtFilter('Tout',this)">Tout</button>
-      <button onclick="setYtFilter('Journal',this)">📰 Journal télévisé</button>
-      <button onclick="setYtFilter('Reportage',this)">🎥 Reportages</button>
-      <button onclick="setYtFilter('Débat',this)">🗣️ Débats</button>
-      <button onclick="setYtFilter('Interview',this)">🎤 Interviews</button>
-      <button onclick="setYtFilter('Rediffusion',this)">🔁 Rediffusions</button>
-    </div>
-    <div id="ytVideos" class="grid c3" style="margin-top:6px"></div>
-    <div id="ytStatus" class="muted" style="font-size:13px;margin-top:10px"></div>
-  </div>
-</section>
-
-<!-- Lecteur vidéo YouTube (modal) -->
-<div class="pm-reader-ov" id="ytPlayerOv">
-  <div class="pm-reader" style="max-width:900px">
-    <button class="pm-reader-close" onclick="fermerYtVideo()" style="background:rgba(0,0,0,.6)">×</button>
-    <div id="ytPlayerBox" style="position:relative;width:100%;padding-bottom:56.25%;height:0;background:#000"></div>
-    <div class="pm-reader-body" style="padding:1.2rem 1.5rem 1.8rem"><h1 id="ytPlayerTitle" style="font-size:1.3rem;margin:0"></h1></div>
-  </div>
-</div>
-
 <!-- VIDÉO CONFÉRENCE / DÉBAT EN DIRECT -->
 <section class="page" id="page-visio">
   <div class="pm-rub-head" style="margin:6px 0 18px">
@@ -685,7 +632,6 @@ header.top{position:sticky;top:0;z-index:55}
         <p>Suivez nos débats, posez vos questions et faites entendre vos idées pour un Mali uni et fraternel.</p>
       </div>
       <div class="acts">
-        <button class="y" onclick="go('armtv')">📺 Voir ARM TV</button>
         <button class="w" onclick="go('actualites')">📰 Actualités</button>
       </div>
     </div>
@@ -1200,11 +1146,7 @@ header.top{position:sticky;top:0;z-index:55}
               <div><label>Email contact</label><input type="email" id="pMail"/></div>
             </div>
             <hr class="s"/>
-            <h4>📺 ARM TV & 📻 Radio</h4>
-            <div><label>🔴 Chaîne YouTube ARM — connexion permanente (recommandé)</label><input type="text" id="pTvChannel" placeholder="ID de chaîne (UCxxxxxxxx…) ou lien youtube.com/channel/UC…"/></div>
-            <p class="muted" style="font-size:11px;margin:4px 0 10px">Une fois renseigné, dès que vous lancez un direct sur YouTube, il s'affiche <strong>automatiquement</strong> sur ARM TV — sans rien recoller. Pour trouver votre ID : ouvrez votre chaîne YouTube → la barre d'adresse affiche <strong>youtube.com/channel/UC…</strong> → copiez tout le lien ici.</p>
-            <div><label>Lien ARM TV (YouTube ou Facebook Live)</label><input type="url" id="pTvUrl" placeholder="https://www.youtube.com/watch?v=..."/></div>
-            <p class="muted" style="font-size:11px;margin:4px 0 10px">Optionnel — utilisé seulement si la chaîne ci-dessus n'est pas renseignée (ex. diffusion Facebook).</p>
+            <h4>📻 ARM Radio</h4>
             <div style="margin-top:8px"><label>Lien ARM Radio (YouTube, lien .mp3, ou stream)</label><input type="url" id="pRadioUrl" placeholder="https://..."/></div>
             <p class="muted" style="font-size:12px;margin-top:6px">💡 Collez l'URL de votre direct YouTube ou Facebook. Laissez vide pour masquer.</p>
             <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer</button>
@@ -1332,8 +1274,6 @@ const DEFAULT = {
     rib: "ML10201001001875706501",
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
-    tvUrl: "",
-    tvChannel: "UC6bqJe0p5d-I27TmyTxMAOg",
     radioUrl: ""
   },
   programme: window.ARM_PROGRAMME || "",
@@ -1358,9 +1298,6 @@ function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); bc.post
 var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
-if(state.cfg.tvUrl===undefined) state.cfg.tvUrl='';
-if(!state.cfg.tvChannel) state.cfg.tvChannel='UC6bqJe0p5d-I27TmyTxMAOg';
-if(state.cfg.tvChannel==='UCos3GblFbh5WAErVXYWe3Jw') state.cfg.tvChannel='UC6bqJe0p5d-I27TmyTxMAOg';
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
@@ -1379,13 +1316,12 @@ function go(p){
   if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
   if(p==='admin' && state.auth.logged) showDash();
   if(p==='redaction' && window.journoSession) showJournoDash();
-  if(p==='armtv'){ renderArmTv(); chargerYtVideos(); }
 }
 document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
 window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(h) go(h); });
 /* Fermeture du lecteur d'article */
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeArticle(); if(typeof fermerYtVideo==='function') fermerYtVideo(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeArticle(); } });
 (function(){ const ov=document.getElementById('pmReaderOv'); if(ov) ov.addEventListener('click', e=>{ if(e.target===ov) closeArticle(); }); })();
 
 /* ==================== TOAST / MODAL ==================== */
@@ -1405,7 +1341,7 @@ function nl2br(s){ return escape(s).replace(/\n/g,'<br/>'); }
 function initials(n){ return (n||'').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()||'A'; }
 function val(id){ const el=document.getElementById(id); return el?(el.value||'').trim():''; }
 
-/* ==================== ARM TV & RADIO ==================== */
+/* ==================== RADIO & MÉDIAS ==================== */
 function ytEmbed(url){
   if(!url) return '';
   let id='';
@@ -1417,29 +1353,6 @@ function ytEmbed(url){
   return '';
 }
 /* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
-function ytChannelId(input){
-  if(!input) return '';
-  input=String(input).trim();
-  if(/^UC[\w-]{20,}$/.test(input)) return input;            // déjà un ID de chaîne
-  const m=input.match(/channel\/(UC[\w-]{20,})/);            // URL .../channel/UC…
-  if(m) return m[1];
-  return '';                                                // @handle ou /c/ : non convertible sans clé API
-}
-/* Embed PERMANENT : affiche automatiquement le direct en cours de la chaîne */
-function ytChannelLiveEmbed(input){
-  const id=ytChannelId(input);
-  return id ? 'https://www.youtube.com/embed/live_stream?channel='+id+'&autoplay=1&rel=0' : '';
-}
-function renderArmTv(){
-  const box=document.getElementById('armtvLive'); if(!box) return;
-  // Priorité : connexion permanente à la chaîne (direct automatique) puis lien manuel
-  const embed = ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
-  if(embed){
-    box.innerHTML='<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'+(state.cfg.tvChannel?'<p class="muted" style="font-size:12px;margin-top:8px">📡 Connecté en permanence à la chaîne YouTube ARM — le direct s\'affiche automatiquement dès que vous diffusez.</p>':'');
-  } else {
-    box.innerHTML='<div style="background:#000;border-radius:12px;aspect-ratio:16/9;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:60px">📺</div><div style="color:#fff;font-weight:700;font-size:18px">ARM TV — Bientôt en direct</div><div style="color:#9aa;font-size:14px;text-align:center;padding:0 20px">Diffusion en cours de configuration</div></div>';
-  }
-}
 function renderArmRadio(){
   const box=document.getElementById('armRadioBox'); if(!box) return;
   const url=state.cfg.radioUrl;
@@ -1451,121 +1364,8 @@ function renderArmRadio(){
     box.innerHTML='<audio controls style="width:100%;margin-top:8px"><source src="'+escape(url)+'"/>Votre navigateur ne supporte pas la lecture audio.</audio>';
   }
 }
-/* ===================================================================
-   ARM TV — Vidéos automatiques de la chaîne (rediffusions, reportages,
-   journal télévisé). Lecture via la passerelle /api/youtube (Vercel).
-=================================================================== */
-let _ytVideos = [];
-let _ytFilter = 'Tout';
-let _ytLoaded = false;
-
-function categoriserVideo(v){
-  const t=(v.title||'').toLowerCase();
-  if(/journal|jt\b|20h|13h|édition/.test(t)) return 'Journal';
-  if(/reportage|docu|terrain|enquête/.test(t)) return 'Reportage';
-  if(/débat|debat|table ronde|plateau/.test(t)) return 'Débat';
-  if(/interview|entretien|invité|face[- ]?à[- ]?face/.test(t)) return 'Interview';
-  return 'Rediffusion';
-}
-function ytDateFr(iso){
-  if(!iso) return '';
-  const d=new Date(iso); if(isNaN(d)) return '';
-  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-}
-function setYtFilter(cat, btn){
-  _ytFilter=cat;
-  document.querySelectorAll('#ytFilters button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  renderYtVideos();
-}
-function renderYtVideos(){
-  const box=document.getElementById('ytVideos'); if(!box) return;
-  let list=_ytVideos;
-  if(_ytFilter!=='Tout') list=_ytVideos.filter(v=>categoriserVideo(v)===_ytFilter);
-  if(!list.length){
-    box.innerHTML='<p class="muted" style="grid-column:1/-1">Aucune vidéo dans cette catégorie pour le moment.</p>';
-    return;
-  }
-  box.innerHTML=list.map(v=>`
-    <article class="pm-card" onclick="ouvrirYtVideo('${v.id}', ${JSON.stringify(v.title).replace(/"/g,'&quot;')})">
-      <div class="pm-card-img" style="background-image:url('${escape(v.thumb)}')">
-        <span class="pm-card-cat">${categoriserVideo(v)}</span>
-        <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(200,16,46,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">▶</span>
-      </div>
-      <h3 class="pm-card-title" style="font-size:.98rem">${escape(v.title)}</h3>
-      <div class="pm-card-meta">📅 ${ytDateFr(v.published)}</div>
-    </article>`).join('');
-}
-function ouvrirYtVideo(id, title){
-  document.getElementById('ytPlayerBox').innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>';
-  document.getElementById('ytPlayerTitle').textContent=title||'';
-  document.getElementById('ytPlayerOv').classList.add('show');
-  document.body.style.overflow='hidden';
-}
-function fermerYtVideo(){
-  document.getElementById('ytPlayerBox').innerHTML=''; // stoppe la lecture
-  document.getElementById('ytPlayerOv').classList.remove('show');
-  document.body.style.overflow='';
-}
-function uploadsPlaylistId(){
-  const ch=(state.cfg.tvChannel||'').trim();
-  return /^UC[\w-]{20,}$/.test(ch) ? 'UU'+ch.slice(2) : '';
-}
-/* Solution garantie (sans serveur) : lecteur de playlist = toutes les vidéos de la chaîne */
-function renderUploadsPlaylist(msg){
-  const box=document.getElementById('ytVideos'); const st=document.getElementById('ytStatus');
-  const pl=uploadsPlaylistId();
-  if(!box) return;
-  if(!pl){ if(st) st.textContent='Chaîne YouTube non configurée.'; return; }
-  box.innerHTML='<div style="grid-column:1/-1;position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:#000">'+
-    '<iframe src="https://www.youtube.com/embed/videoseries?list='+pl+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>';
-  // les filtres par catégorie ne s'appliquent pas au lecteur de playlist
-  const f=document.getElementById('ytFilters'); if(f) f.style.display='none';
-  if(st) st.innerHTML = msg || '▶️ Toutes les vidéos de la chaîne ARM, en lecture directe.';
-}
-function chargerYtVideos(force){
-  const box=document.getElementById('ytVideos'); const st=document.getElementById('ytStatus');
-  if(!box) return;
-  // Cache local (10 min) pour rapidité et résistance
-  if(!force){
-    try{
-      const c=JSON.parse(localStorage.getItem('arm_yt_cache_v2')||'null');
-      if(c && Array.isArray(c.videos) && c.videos.length && (Date.now()-c.t)<600000){
-        _ytVideos=c.videos; _ytLoaded=true;
-        const f=document.getElementById('ytFilters'); if(f) f.style.display='';
-        renderYtVideos();
-        if(st) st.textContent='';
-        return;
-      }
-    }catch(e){}
-  }
-  if(st) st.textContent='Chargement des vidéos de la chaîne…';
-  const ch=(state.cfg.tvChannel||'').trim();
-  const url='/api/youtube'+(ch?('?channel='+encodeURIComponent(ch)):'');
-  fetch(url).then(r=>r.json()).then(d=>{
-    if(d && d.ok && Array.isArray(d.videos) && d.videos.length){
-      _ytVideos=d.videos; _ytLoaded=true;
-      try{ localStorage.setItem('arm_yt_cache_v2', JSON.stringify({t:Date.now(),videos:d.videos})); }catch(e){}
-      const f=document.getElementById('ytFilters'); if(f) f.style.display='';
-      renderYtVideos();
-      if(st) st.textContent='';
-    }else{
-      // Passerelle indisponible ou vide => solution garantie : lecteur de playlist
-      renderUploadsPlaylist();
-    }
-  }).catch(()=>{
-    renderUploadsPlaylist();
-  });
-}
-/* Lecteurs Web TV / Radio sur la page d'accueil : direct si configuré, sinon invitation */
+/* Lecteur Radio sur la page d'accueil */
 function renderHomeLive(){
-  const tv=document.getElementById('pmHomeTv');
-  if(tv){
-    const e=ytChannelLiveEmbed(state.cfg.tvChannel) || ytEmbed(state.cfg.tvUrl);
-    tv.innerHTML = e
-      ? '<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>'
-      : '<div class="pnow">Télévision du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Journal, débats, reportages et directs de l\'ARM.</p><button class="pm-sub" style="background:var(--jaune);color:var(--vert-d)" onclick="go(\'armtv\')">Regarder ARM TV →</button>';
-  }
   const ra=document.getElementById('pmHomeRadio');
   if(ra){
     const url=state.cfg.radioUrl; const e=ytEmbed(url);
@@ -1947,7 +1747,7 @@ function renderChat(){
 }
 function renderAll(){
   renderFlash();
-  renderArmTv(); renderArmRadio(); renderHomeLive(); renderPodcasts();
+  renderArmRadio(); renderHomeLive(); renderPodcasts();
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
@@ -2124,8 +1924,6 @@ function showDash(){
   document.getElementById('pRIB').value = state.cfg.rib||'';
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
-  if(document.getElementById('pTvUrl')) document.getElementById('pTvUrl').value = state.cfg.tvUrl||'';
-  if(document.getElementById('pTvChannel')) document.getElementById('pTvChannel').value = state.cfg.tvChannel||'';
   if(document.getElementById('pRadioUrl')) document.getElementById('pRadioUrl').value = state.cfg.radioUrl||'';
   renderAdmin();
 }
@@ -2375,7 +2173,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.tvUrl=val('pTvUrl'); state.cfg.tvChannel=val('pTvChannel'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmTv(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
@@ -2576,7 +2374,7 @@ function injectEventSchema(){
     document.head.appendChild(s); });
 }
 function regenererSitemap(){
-  const urls = [{loc:SITE_URL+'/',priority:1.0,changefreq:'daily'},{loc:SITE_URL+'/#programme',priority:0.9,changefreq:'weekly'},{loc:SITE_URL+'/#actualites',priority:0.9,changefreq:'daily'},{loc:SITE_URL+'/#evenements',priority:0.9,changefreq:'daily'},{loc:SITE_URL+'/#armtv',priority:0.8,changefreq:'daily'},{loc:SITE_URL+'/#adhesion',priority:0.9,changefreq:'monthly'},{loc:SITE_URL+'/#dons',priority:0.8,changefreq:'monthly'},{loc:SITE_URL+'/#medias',priority:0.7,changefreq:'weekly'}];
+  const urls = [{loc:SITE_URL+'/',priority:1.0,changefreq:'daily'},{loc:SITE_URL+'/#programme',priority:0.9,changefreq:'weekly'},{loc:SITE_URL+'/#actualites',priority:0.9,changefreq:'daily'},{loc:SITE_URL+'/#evenements',priority:0.9,changefreq:'daily'},{loc:SITE_URL+'/#adhesion',priority:0.9,changefreq:'monthly'},{loc:SITE_URL+'/#dons',priority:0.8,changefreq:'monthly'},{loc:SITE_URL+'/#medias',priority:0.7,changefreq:'weekly'}];
   const allDates = [...(state.actu||[]).map(a=>a.date), ...(state.evt||[]).map(e=>e.dateAdded||e.date)].filter(Boolean);
   const lastMod = allDates.length ? new Date(Math.max(...allDates.map(d=>+new Date(d)))).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;

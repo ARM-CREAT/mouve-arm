@@ -6,7 +6,7 @@
    - Changez le numéro de version ci-dessous à chaque grosse mise à jour
      pour purger l'ancien cache (ex: v4, v5...).
 =================================================================== */
-const CACHE = 'arm-cache-v4';
+const CACHE = 'arm-cache-v5';
 const ASSETS = ['./', './index.html', './logo.svg', './manifest.webmanifest'];
 
 // Installation : on précharge l'essentiel et on s'active tout de suite
