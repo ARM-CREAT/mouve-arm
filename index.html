@@ -367,6 +367,8 @@ header.top{position:sticky;top:0;z-index:55}
 .pm-cta .acts .y{background:var(--jaune);color:var(--vert-d)}
 .pm-cta .acts .w{background:#fff;color:var(--vert-d)}
 /* Bloc Radio pro */
+.radio-tab{background:#f0ede4;border:1px solid var(--line);color:var(--vert-d);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.radio-tab.active{background:var(--vert);color:#fff;border-color:var(--vert)}
 .pm-live{background:#0a1a10;color:#f4f2ea;padding:2.4rem 0;border-radius:14px;margin:2.2rem 0}
 .pm-live-in{max-width:1280px;margin:0 auto;padding:0 24px}
 .pm-live h3{font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:600;color:#fff;margin:0 0 1.4rem}
@@ -1145,11 +1147,16 @@ header.top{position:sticky;top:0;z-index:55}
               <div><label>Adresse siège</label><input type="text" id="pAdr"/></div>
               <div><label>Email contact</label><input type="email" id="pMail"/></div>
             </div>
+            <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer les informations</button>
             <hr class="s"/>
-            <h4>📻 ARM Radio</h4>
-            <div style="margin-top:8px"><label>Lien ARM Radio (YouTube, lien .mp3, ou stream)</label><input type="url" id="pRadioUrl" placeholder="https://..."/></div>
-            <p class="muted" style="font-size:12px;margin-top:6px">💡 Collez l'URL de votre direct YouTube ou Facebook. Laissez vide pour masquer.</p>
-            <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer</button>
+            <h4>📻 ARM Radio — Stations</h4>
+            <p class="muted" style="font-size:12px;margin:4px 0 10px">Ajoutez une ou plusieurs stations (nom + lien YouTube/playlist/.mp3/stream). Les auditeurs choisiront avec des boutons. Laissez vide pour masquer la radio.</p>
+            <div id="radiosListAdmin"></div>
+            <div class="form-row" style="margin-top:10px">
+              <div><label>Nom de la station</label><input type="text" id="rNom" placeholder="Ex. Radio Musique"/></div>
+              <div><label>Lien (YouTube, playlist, .mp3, stream)</label><input type="url" id="rUrl" placeholder="https://..."/></div>
+            </div>
+            <button class="btn sm" onclick="ajouterRadio()" style="margin-top:8px">➕ Ajouter la station</button>
             <hr class="s"/>
             <h4>🔑 Sécurité</h4>
             <div class="form-row">
@@ -1274,7 +1281,8 @@ const DEFAULT = {
     rib: "ML10201001001875706501",
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
-    radioUrl: ""
+    radioUrl: "",
+    radios: []
   },
   programme: window.ARM_PROGRAMME || "",
   bureau: [
@@ -1299,6 +1307,7 @@ var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
+if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
 if(state.podcasts===undefined) state.podcasts=[];
@@ -1353,26 +1362,44 @@ function ytEmbed(url){
   return '';
 }
 /* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
+/* ---- Radio multi-stations ---- */
+function getRadios(){
+  if(state.cfg.radios && state.cfg.radios.length) return state.cfg.radios;
+  if(state.cfg.radioUrl) return [{nom:'ARM Radio', url:state.cfg.radioUrl}];
+  return [];
+}
+function radioPlayerHTML(url){
+  if(!url) return '<p class="muted">Station indisponible.</p>';
+  const e=ytEmbed(url);
+  if(e) return '<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;max-width:480px;border-radius:10px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
+  return '<audio controls autoplay style="width:100%;margin-top:8px"><source src="'+escape(url)+'"/>Votre navigateur ne supporte pas la lecture audio.</audio>';
+}
+function radioTabsHTML(radios, targetId){
+  if(radios.length<2) return '';
+  return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'+
+    radios.map((r,i)=>'<button class="radio-tab'+(i===0?' active':'')+'" onclick="playRadio('+i+',\''+targetId+'\',this)">'+escape(r.nom||('Radio '+(i+1)))+'</button>').join('')+'</div>';
+}
+function playRadio(i, targetId, btn){
+  const radios=getRadios(); if(!radios[i]) return;
+  const t=document.getElementById(targetId); if(t) t.innerHTML=radioPlayerHTML(radios[i].url);
+  if(btn && btn.parentElement){ btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+}
 function renderArmRadio(){
   const box=document.getElementById('armRadioBox'); if(!box) return;
-  const url=state.cfg.radioUrl;
-  if(!url){ box.innerHTML='<p class="muted">Radio bientôt disponible. (Configuration par l\'administrateur)</p>'; return; }
-  const embed=ytEmbed(url);
-  if(embed){
-    box.innerHTML='<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;max-width:480px;border-radius:10px;overflow:hidden;background:#000"><iframe src="'+embed+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
-  } else {
-    box.innerHTML='<audio controls style="width:100%;margin-top:8px"><source src="'+escape(url)+'"/>Votre navigateur ne supporte pas la lecture audio.</audio>';
-  }
+  const radios=getRadios();
+  if(!radios.length){ box.innerHTML='<p class="muted">Radio bientôt disponible. (Configuration par l\'administrateur)</p>'; return; }
+  box.innerHTML=radioTabsHTML(radios,'armRadioPlayer')+'<div id="armRadioPlayer">'+radioPlayerHTML(radios[0].url)+'</div>';
 }
 /* Lecteur Radio sur la page d'accueil */
 function renderHomeLive(){
   const ra=document.getElementById('pmHomeRadio');
   if(ra){
-    const url=state.cfg.radioUrl; const e=ytEmbed(url);
-    if(e){
-      ra.innerHTML='<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div><div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden;background:#000"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay" allowfullscreen></iframe></div>';
-    } else if(url){
-      ra.innerHTML='<div class="pnow">Radio web du mouvement</div><audio controls style="width:100%;margin-top:.6rem"><source src="'+escape(url)+'"/></audio>';
+    const radios=getRadios();
+    if(radios.length){
+      let head;
+      if(radios.length>1){ head=radioTabsHTML(radios,'pmHomeRadioPlayer'); }
+      else { head='<div style="margin:.3rem 0 .8rem"><span style="font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#ff6b6b">● EN DIRECT</span></div>'; }
+      ra.innerHTML=head+'<div id="pmHomeRadioPlayer">'+radioPlayerHTML(radios[0].url)+'</div>';
     } else {
       ra.innerHTML='<div class="pnow">Radio web du mouvement</div><p style="color:rgba(255,255,255,.6);font-size:.9rem;margin:.4rem 0 1rem">Émissions, podcasts et débats en direct.</p><button class="pm-sub" style="background:#fff;color:var(--vert-d)" onclick="go(\'medias\')">Écouter la radio →</button>';
     }
@@ -1924,7 +1951,7 @@ function showDash(){
   document.getElementById('pRIB').value = state.cfg.rib||'';
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
-  if(document.getElementById('pRadioUrl')) document.getElementById('pRadioUrl').value = state.cfg.radioUrl||'';
+  if(document.getElementById('radiosListAdmin')) renderRadiosAdmin();
   renderAdmin();
 }
 document.querySelectorAll('.admin-side button').forEach(b=>b.onclick=()=>{
@@ -2005,6 +2032,38 @@ function ajouterPodcast(){
   ['podTitre','podDur','podUrl','podDesc'].forEach(k=>document.getElementById(k).value=''); renderAll();
 }
 function suppPodcast(id){ if(!confirm('Supprimer ce podcast ?'))return; state.podcasts=state.podcasts.filter(x=>x.id!==id); save(); renderAll(); }
+/* ---- Gestion des stations radio ---- */
+function renderRadiosAdmin(){
+  const box=document.getElementById('radiosListAdmin'); if(!box) return;
+  const radios=getRadios();
+  if(!radios.length){ box.innerHTML='<p class="muted" style="font-size:13px">Aucune station pour le moment.</p>'; return; }
+  box.innerHTML=radios.map(function(r,i){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">'+
+      '<strong style="min-width:110px">'+escape(r.nom||('Radio '+(i+1)))+'</strong>'+
+      '<span class="muted" style="flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escape(r.url)+'</span>'+
+      '<button class="btn sm warn" onclick="suppRadio('+i+')">🗑️</button></div>';
+  }).join('');
+}
+function syncRadiosCloud(){ if(window.CLOUD && window.CLOUD.saveSettings){ try{ window.CLOUD.saveSettings({cfg:state.cfg, programme:state.programme}); }catch(e){} } }
+function ajouterRadio(){
+  const nom=val('rNom').trim(); const url=val('rUrl').trim();
+  if(!url){ toast('⚠️ Indiquez le lien de la station'); return; }
+  if(!state.cfg.radios || !state.cfg.radios.length) state.cfg.radios=getRadios();
+  state.cfg.radios.push({nom:nom||('Radio '+(state.cfg.radios.length+1)), url:url});
+  state.cfg.radioUrl='';
+  save(); syncRadiosCloud();
+  document.getElementById('rNom').value=''; document.getElementById('rUrl').value='';
+  toast('✓ Station ajoutée');
+  renderRadiosAdmin(); renderArmRadio(); renderHomeLive();
+}
+function suppRadio(i){
+  if(!confirm('Retirer cette station ?')) return;
+  if(!state.cfg.radios || !state.cfg.radios.length) state.cfg.radios=getRadios();
+  state.cfg.radios.splice(i,1);
+  save(); syncRadiosCloud();
+  toast('🗑️ Station retirée');
+  renderRadiosAdmin(); renderArmRadio(); renderHomeLive();
+}
 function validerComment(id){ const c=state.comments.find(x=>x.id===id); if(c){ c.ok=true; save(); toast('✓ Commentaire validé'); renderAll(); } }
 function suppComment(id){ state.comments=state.comments.filter(x=>x.id!==id); save(); toast('🗑️ Commentaire supprimé'); renderAll(); }
 
@@ -2173,7 +2232,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.radioUrl=val('pRadioUrl'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
