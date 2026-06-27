@@ -1308,6 +1308,10 @@ window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
+/* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
+if(state.cfg.tvChannel!==undefined) delete state.cfg.tvChannel;
+if(state.cfg.tvUrl!==undefined) delete state.cfg.tvUrl;
+if(state.cfg.radios && state.cfg.radios.length) state.cfg.radioUrl='';
 if(state.flash===undefined) state.flash='';
 if(state.comments===undefined) state.comments=[];
 if(state.podcasts===undefined) state.podcasts=[];
