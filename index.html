@@ -1329,6 +1329,7 @@ function go(p){
   if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
   if(p==='admin' && state.auth.logged) showDash();
   if(p==='redaction' && window.journoSession) showJournoDash();
+  if(p==='adhesion' && window.MALI_GEO){ try{ if(!document.getElementById('adhRegion').options.length || document.getElementById('adhRegion').options.length<2) popRegions('adhRegion'); }catch(e){} }
 }
 document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
