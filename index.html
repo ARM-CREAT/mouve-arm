@@ -982,7 +982,9 @@ header.top{position:sticky;top:0;z-index:55}
             <div style="margin-top:8px"><label>Catégorie</label>
               <select id="nCat"><option>Communiqué</option><option>Annonce</option><option>Mobilisation</option><option>Urgence nationale</option><option>Campagne</option><option>Mali</option><option>AES</option><option>Afrique</option><option>International</option><option>Politique</option><option>Économie</option><option>Sécurité & Défense</option><option>Société</option><option>Culture</option><option>Sport</option><option>Santé</option><option>Éducation</option><option>Technologie</option><option>Environnement</option></select>
             </div>
-            <div style="margin-top:8px"><label>Image (URL, optionnel)</label><input type="url" id="nImg"/></div>
+            <div style="margin-top:8px"><label>Image (URL directe, optionnel)</label><input type="url" id="nImg" placeholder="https://…/photo.jpg"/></div>
+            <p class="muted" style="font-size:11px;margin-top:2px">Astuce : faites un clic droit sur l'image → « Copier l'adresse de l'image ». Le lien doit finir par .jpg, .png, .webp…</p>
+            <div style="margin-top:8px"><label>Vidéo (lien YouTube, Facebook ou .mp4, optionnel)</label><input type="url" id="nVid" placeholder="https://youtube.com/watch?v=…"/></div>
             <div style="margin-top:8px"><label>Contenu</label><textarea id="nTxt" style="min-height:160px"></textarea></div>
             <button class="btn" onclick="publierActu()" style="margin-top:10px">📢 Publier l'actualité</button>
             <hr class="s"/>
@@ -1432,8 +1434,23 @@ function renderAccueil(){
 }
 
 /* Image de secours (dégradé tricolore) si l'article n'a pas de photo */
+function ytId(u){
+  if(!u) return '';
+  const m=String(u).match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+  return m?m[1]:'';
+}
+function actuMediaHTML(a){
+  if(a && a.vid){
+    const e=ytEmbed(a.vid);
+    if(e) return '<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000;margin:8px 0"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>';
+    return '<video controls style="width:100%;border-radius:10px;margin:8px 0"><source src="'+escape(a.vid)+'"/>Votre navigateur ne peut pas lire cette vidéo.</video>';
+  }
+  if(a && a.img) return '<img src="'+escape(a.img)+'" style="width:100%;border-radius:10px;margin:8px 0" loading="lazy" alt=""/>';
+  return '';
+}
 function artBg(a){
   if(a && a.img) return `background-image:url('${escape(a.img)}')`;
+  if(a && a.vid){ const id=ytId(a.vid); if(id) return `background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`; }
   const grads=['linear-gradient(135deg,#0a5a22,#0f7a2e)','linear-gradient(135deg,#8a6a14,#f4c419)','linear-gradient(135deg,#8c1020,#c8102e)','linear-gradient(135deg,#0a3d18,#2a6a8a)'];
   const i=(a&&a.id?String(a.id).length:0)%grads.length;
   return grads[i];
@@ -1529,7 +1546,7 @@ function openArticle(id){
     <span class="pm-kicker">${escape(a.cat||'Actualité')}</span>
     <h1>${escape(a.titre)}</h1>
     <div class="pm-reader-meta"><span class="au" style="color:var(--vert-d);font-weight:600">${escape(a.auteur||'La rédaction ARM')}</span><span>·</span><span>${fmtDate(a.date)}</span></div>
-    ${a.img?`<img src="${escape(a.img)}" style="width:100%;border-radius:6px;margin-bottom:1.2rem"/>`:''}
+    ${actuMediaHTML(a)}
     <div class="pm-reader-content">${nl2br(a.txt||'')}</div>
     <div class="pm-reader-share">
       <span class="lbl">Partager</span>
@@ -1602,7 +1619,7 @@ function actuCardHTML(a){
   const coms = state.comments.filter(c=>c.art===a.id && c.ok);
   return `<div class="card"><span class="tag v">${escape(a.cat||'Communiqué')}</span>
       <h4 style="margin-top:8px">${escape(a.titre)}</h4><div class="meta">📅 ${fmtDate(a.date)}</div>
-      ${a.img?`<img src="${escape(a.img)}" style="border-radius:10px;margin:8px 0"/>`:''}
+      ${actuMediaHTML(a)}
       <div>${nl2br(a.txt||'')}</div>
       <hr class="s"/>
       <div style="font-size:13px;font-weight:700;color:var(--vert-d);margin-bottom:6px">💬 Commentaires (${coms.length})</div>
@@ -2322,12 +2339,12 @@ function editMembre(id){
 }
 function suppMembre(id){ if(!confirm('Supprimer ce membre ?'))return; state.bureau=state.bureau.filter(x=>x.id!==id); save(); renderAll(); }
 function publierActu(){
-  const a={ id:'a'+Date.now(), date:Date.now(), titre:val('nTitre'), cat:val('nCat'), img:val('nImg'), txt:val('nTxt') };
+  const a={ id:'a'+Date.now(), date:Date.now(), titre:val('nTitre'), cat:val('nCat'), img:val('nImg'), vid:val('nVid'), txt:val('nTxt') };
   if(!a.titre||!a.txt){ toast('⚠️ Titre et contenu requis'); return; }
   state.actu.push(a); save(); toast('📢 Actualité publiée');
   notifierLocale('📰 Nouvelle actualité ARM', a.titre);
   injectArticleSchema(); pingIndexNow([SITE_URL+'/', SITE_URL+'/#actualites']);
-  ['nTitre','nImg','nTxt'].forEach(k=>document.getElementById(k).value=''); renderAll();
+  ['nTitre','nImg','nVid','nTxt'].forEach(k=>document.getElementById(k).value=''); renderAll();
 }
 function suppActu(id){ if(!confirm('Supprimer ?'))return; state.actu=state.actu.filter(x=>x.id!==id); save(); renderAll(); }
 function publierEvt(){
