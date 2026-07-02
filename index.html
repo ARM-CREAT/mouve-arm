@@ -499,6 +499,7 @@ header.top{position:sticky;top:0;z-index:55}
   </div>
 
   <!-- Rubriques (National, AES, Afrique, International, Politique, Économie, Culture…) -->
+  <div id="pmDernieres"></div>
   <div id="pmRubriques"></div>
 
   <!-- Bandeau mouvement -->
@@ -1430,6 +1431,7 @@ function renderAccueil(){
     ? nl2br(state.programme.slice(0,800)) + '<div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--bg))"></div>'
     : '<p class="muted">Le programme sera publié prochainement.</p>';
   renderHeroMagazine();
+  renderDernieres();
   renderRubriques();
 }
 
@@ -1496,6 +1498,34 @@ function pmCard(a){
     <p class="pm-card-dek">${escape(artDek(a))}</p>
     <div class="pm-card-meta">${escape(a.auteur||'ARM')} · ${fmtDate(a.date)}</div>
   </article>`;
+}
+/* Dernières actualités (toutes catégories) sur la page d'accueil */
+function pmCardMedia(a){
+  const m=actuMediaHTML(a);
+  const vis = m
+    ? (a.vid
+        ? `<div style="border-radius:4px;overflow:hidden;margin-bottom:.7rem">${m}</div>`
+        : `<div onclick="openArticle('${a.id}')" style="border-radius:4px;overflow:hidden;margin-bottom:.7rem;cursor:pointer">${m}</div>`)
+    : `<div class="pm-card-img" onclick="openArticle('${a.id}')" style="${artBg(a)};cursor:pointer"><span class="pm-card-cat">${escape(a.cat||'Actualité')}</span></div>`;
+  return `<article class="pm-card">
+    ${vis}
+    <span class="pm-card-cat" style="position:static;display:inline-block;margin-bottom:6px">${escape(a.cat||'Actualité')}</span>
+    <h3 class="pm-card-title" onclick="openArticle('${a.id}')" style="cursor:pointer">${escape(a.titre)}</h3>
+    <p class="pm-card-dek">${escape(artDek(a))}</p>
+    <div class="pm-card-meta">${escape(a.auteur||'ARM')} · ${fmtDate(a.date)}</div>
+  </article>`;
+}
+function renderDernieres(){
+  const box=document.getElementById('pmDernieres'); if(!box) return;
+  const arts=[...state.actu].sort((a,b)=>b.date-a.date).slice(0,6);
+  if(!arts.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<section class="pm-rubrique" style="margin-top:8px">
+    <div class="pm-rub-head">
+      <h2 class="pm-rub-title"><span class="acc"></span>Dernières actualités</h2>
+      <button class="pm-rub-link" onclick="go('actualites')">Tout voir →</button>
+    </div>
+    <div class="pm-grid3">${arts.map(pmCardMedia).join('')}</div>
+  </section>`;
 }
 
 /* Rubriques de la page d'accueil, alimentées par les catégories */
