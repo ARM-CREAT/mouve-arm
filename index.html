@@ -732,7 +732,7 @@ header.top{position:sticky;top:0;z-index:55}
         <div><label>Email</label><input type="email" id="donMail"/></div>
       </div>
       <button class="btn gold" onclick="procederDon()" style="margin-top:8px">🔒 Procéder au paiement sécurisé</button>
-      <p class="muted" style="font-size:12px;margin-top:10px">⚠️ Démo : pour activer les paiements réels Visa/MC, connecter une passerelle (Stripe, CinetPay, PayDunya). Mobile Money via API Orange / Moov.</p>
+      <p class="muted" style="font-size:12px;margin-top:10px">💳 Le paiement par carte Visa/Mastercard ouvre une page sécurisée <strong>Stripe</strong>. Mobile Money (Orange/Moov) et virement BMS : instructions affichées après validation.</p>
     </div>
 
     <div class="card">
@@ -1147,6 +1147,8 @@ header.top{position:sticky;top:0;z-index:55}
               <div><label>Adresse siège</label><input type="text" id="pAdr"/></div>
               <div><label>Email contact</label><input type="email" id="pMail"/></div>
             </div>
+            <div style="margin-top:10px"><label>💳 Lien de paiement Stripe (dons par carte)</label><input type="url" id="pStripe" placeholder="https://donate.stripe.com/... ou https://buy.stripe.com/..."/></div>
+            <p class="muted" style="font-size:12px;margin-top:6px">Collez ici votre <strong>Lien de paiement</strong> créé sur dashboard.stripe.com → « Liens de paiement ». Laissez vide pour désactiver le paiement par carte. Aucune clé secrète ici — uniquement le lien public.</p>
             <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer les informations</button>
             <hr class="s"/>
             <h4>📻 ARM Radio — Stations</h4>
@@ -1279,6 +1281,7 @@ const DEFAULT = {
     devise: "Fraternité — Liberté — Égalité",
     mm: "+223 77 80 77 56",
     rib: "ML10201001001875706501",
+    stripeLink: "https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00",
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     radioUrl: "",
@@ -1308,6 +1311,7 @@ window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
+if(!state.cfg.stripeLink) state.cfg.stripeLink='https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00';
 /* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
 if(state.cfg.tvChannel!==undefined) delete state.cfg.tvChannel;
 if(state.cfg.tvUrl!==undefined) delete state.cfg.tvUrl;
@@ -1837,11 +1841,25 @@ function procederDon(){
   const pm=document.querySelector('input[name=pm]:checked').value;
   if(!montant||montant<=0){ toast('⚠️ Veuillez saisir un montant'); return; }
   const labelPM={visa:'Carte Visa/MC',orange:'Orange Money',moov:'Moov Money',bms:'Virement BMS'}[pm];
+  // Paiement par carte via lien de paiement Stripe (sécurisé, sans clé dans le site)
+  if(pm==='visa'){
+    if(state.cfg.stripeLink){
+      let url=state.cfg.stripeLink;
+      if(mail) url += (url.indexOf('?')>=0?'&':'?') + 'prefilled_email=' + encodeURIComponent(mail);
+      const d = { date: Date.now(), nom, mail, montant, devise:dev, mode:pm, statut:'Redirigé vers Stripe' };
+      state.dons.push(d); save(); renderAll();
+      window.open(url, '_blank');
+      modal(`<h3>💳 Paiement sécurisé Stripe</h3><p>Une page de paiement <strong>Stripe</strong> vient de s'ouvrir dans un nouvel onglet. Saisissez-y votre carte pour finaliser votre don de <strong>${montant.toLocaleString('fr-FR')} ${dev}</strong>.</p><p class="muted" style="font-size:13px">Si rien ne s'est ouvert, autorisez les fenêtres pop-up ou <a href="${escape(url)}" target="_blank" rel="noopener">cliquez ici</a>.</p><button class="btn" onclick="fermerModal()">Fermer</button>`);
+      return;
+    } else {
+      modal(`<h3>💳 Paiement par carte</h3><p>Le paiement par carte n'est pas encore activé. L'administrateur doit ajouter le <strong>lien de paiement Stripe</strong> dans Admin → Paramètres.</p><p class="muted" style="font-size:13px">En attendant, vous pouvez utiliser Orange Money, Moov Money ou le virement BMS.</p><button class="btn" onclick="fermerModal()">Fermer</button>`);
+      return;
+    }
+  }
   let info='';
-  if(pm==='visa') info=`<p>Vous allez être redirigé vers la passerelle de paiement sécurisée. <span class="muted">(Démo)</span></p>`;
-  else if(pm==='orange'||pm==='moov') info=`<p>Envoyez <strong>${montant} ${dev}</strong> au <strong>${state.cfg.mm}</strong> avec la mention « Don ARM ».</p>`;
+  if(pm==='orange'||pm==='moov') info=`<p>Envoyez <strong>${montant} ${dev}</strong> au <strong>${state.cfg.mm}</strong> avec la mention « Don ARM ».</p>`;
   else info=`<p>Virement vers BMS :<br>RIB : <strong>${state.cfg.rib}</strong><br>Bénéficiaire : ARM</p>`;
-  const d = { date: Date.now(), nom, mail, montant, devise:dev, mode:pm, statut: pm==='visa'?'En cours':'En attente confirmation' };
+  const d = { date: Date.now(), nom, mail, montant, devise:dev, mode:pm, statut:'En attente confirmation' };
   state.dons.push(d); save();
   modal(`<h3>💛 Merci pour votre soutien</h3><p>Don de <strong>${montant.toLocaleString('fr-FR')} ${dev}</strong> via <strong>${labelPM}</strong> enregistré.</p>${info}<button class="btn" onclick="fermerModal()">Fermer</button>`);
   renderAll();
@@ -1954,6 +1972,7 @@ function showDash(){
   document.getElementById('pDev').value = state.cfg.devise||'';
   document.getElementById('pMM').value = state.cfg.mm||'';
   document.getElementById('pRIB').value = state.cfg.rib||'';
+  if(document.getElementById('pStripe')) document.getElementById('pStripe').value = state.cfg.stripeLink||'';
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
   if(document.getElementById('radiosListAdmin')) renderRadiosAdmin();
@@ -2266,7 +2285,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
