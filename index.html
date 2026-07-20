@@ -1152,6 +1152,17 @@ header.top{position:sticky;top:0;z-index:55}
             </div>
             <div style="margin-top:10px"><label>💳 Lien de paiement Stripe (dons par carte)</label><input type="url" id="pStripe" placeholder="https://donate.stripe.com/... ou https://buy.stripe.com/..."/></div>
             <p class="muted" style="font-size:12px;margin-top:6px">Collez ici votre <strong>Lien de paiement</strong> créé sur dashboard.stripe.com → « Liens de paiement ». Laissez vide pour désactiver le paiement par carte. Aucune clé secrète ici — uniquement le lien public.</p>
+            <hr class="s"/>
+            <h4>📱 Réseaux sociaux</h4>
+            <p class="muted" style="font-size:12px;margin:4px 0 10px">Collez les liens complets de vos pages. Laissez vide pour masquer l'icône correspondante.</p>
+            <div class="form-row">
+              <div><label>📘 Facebook</label><input type="url" id="pFb" placeholder="https://facebook.com/..."/></div>
+              <div><label>🎵 TikTok</label><input type="url" id="pTk" placeholder="https://tiktok.com/@..."/></div>
+            </div>
+            <div class="form-row">
+              <div><label>📷 Instagram</label><input type="url" id="pIg" placeholder="https://instagram.com/..."/></div>
+              <div><label>🐦 X (Twitter)</label><input type="url" id="pTw" placeholder="https://x.com/..."/></div>
+            </div>
             <button class="btn" onclick="saveParam()" style="margin-top:10px">💾 Enregistrer les informations</button>
             <hr class="s"/>
             <h4>📻 ARM Radio — Stations</h4>
@@ -1221,6 +1232,7 @@ header.top{position:sticky;top:0;z-index:55}
       <h5>Application</h5>
       <p style="font-size:13px">Application progressive (PWA) installable sur Android, iOS, Windows, Mac.<br>
       <button class="btn sm gold" onclick="installerApp()">📲 Installer l'application</button></p>
+      <div id="ftSocial" style="margin-top:12px;display:flex;gap:10px"></div>
     </div>
   </div>
   <div class="copy">© <span id="yr"></span> ARM — Tous droits réservés. Site officiel du mouvement.</div>
@@ -1285,6 +1297,7 @@ const DEFAULT = {
     mm: "+223 77 80 77 56",
     rib: "ML10201001001875706501",
     stripeLink: "https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00",
+    fb:"", tk:"", ig:"", tw:"",
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     radioUrl: "",
@@ -1315,6 +1328,7 @@ for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.strin
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
 if(!state.cfg.stripeLink) state.cfg.stripeLink='https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00';
+['fb','tk','ig','tw'].forEach(k=>{ if(state.cfg[k]===undefined) state.cfg[k]=''; });
 /* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
 if(state.cfg.tvChannel!==undefined) delete state.cfg.tvChannel;
 if(state.cfg.tvUrl!==undefined) delete state.cfg.tvUrl;
@@ -1374,6 +1388,21 @@ function ytEmbed(url){
   return '';
 }
 /* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
+/* ---- Réseaux sociaux (pied de page) ---- */
+function renderSocial(){
+  const box=document.getElementById('ftSocial'); if(!box) return;
+  const nets=[
+    {k:'fb', label:'Facebook', bg:'#1877f2', icon:'f'},
+    {k:'ig', label:'Instagram', bg:'linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)', icon:'📷'},
+    {k:'tk', label:'TikTok', bg:'#000', icon:'♪'},
+    {k:'tw', label:'X', bg:'#000', icon:'𝕏'}
+  ];
+  const actifs=nets.filter(n=>state.cfg[n.k]);
+  if(!actifs.length){ box.innerHTML=''; return; }
+  box.innerHTML=actifs.map(n=>
+    `<a href="${escape(state.cfg[n.k])}" target="_blank" rel="noopener" title="${n.label}" style="width:36px;height:36px;border-radius:50%;background:${n.bg};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-decoration:none;font-size:15px">${n.icon}</a>`
+  ).join('');
+}
 /* ---- Radio multi-stations ---- */
 function getRadios(){
   if(state.cfg.radios && state.cfg.radios.length) return state.cfg.radios;
@@ -1830,7 +1859,7 @@ function renderChat(){
 }
 function renderAll(){
   renderFlash();
-  renderArmRadio(); renderHomeLive(); renderPodcasts();
+  renderArmRadio(); renderHomeLive(); renderPodcasts(); renderSocial();
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
@@ -2020,6 +2049,7 @@ function showDash(){
   document.getElementById('pMM').value = state.cfg.mm||'';
   document.getElementById('pRIB').value = state.cfg.rib||'';
   if(document.getElementById('pStripe')) document.getElementById('pStripe').value = state.cfg.stripeLink||'';
+  ['fb','tk','ig','tw'].forEach(k=>{ const el=document.getElementById('p'+k.charAt(0).toUpperCase()+k.slice(1)); if(el) el.value=state.cfg[k]||''; });
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
   if(document.getElementById('radiosListAdmin')) renderRadiosAdmin();
@@ -2332,7 +2362,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); state.cfg.fb=val('pFb'); state.cfg.tk=val('pTk'); state.cfg.ig=val('pIg'); state.cfg.tw=val('pTw'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
