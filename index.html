@@ -609,7 +609,7 @@ header.top{position:sticky;top:0;z-index:55}
       <div><label>Nom de la salle</label><input id="visioRoom" type="text" value="ARM-Mali-Officiel"/></div>
       <div><label>Votre nom</label><input id="visioName" type="text" placeholder="Votre nom"/></div>
     </div>
-    <button class="btn" onclick="lancerVisio()">▶️ Démarrer / Rejoindre la conférence</button>
+    <div id="visioActions"></div>
     <div id="visioFrame" style="margin-top:16px"></div>
   </div>
 
@@ -620,10 +620,7 @@ header.top{position:sticky;top:0;z-index:55}
       <div><label>Nom du salon</label><input id="audioRoom" type="text" value="Debat-ARM-Officiel"/></div>
       <div><label>Votre prénom</label><input id="audioName" type="text" placeholder="Votre prénom"/></div>
     </div>
-    <div class="row">
-      <button class="btn" onclick="rejoindreSalonAudio()">🎤 Rejoindre (auditeur)</button>
-      <button class="btn gold" onclick="animerSalonAudio()">🎙️ Animer (admin)</button>
-    </div>
+    <div id="audioActions" class="row"></div>
     <div id="audioFrame" style="margin-top:16px"></div>
   </div>
 
@@ -1298,6 +1295,7 @@ const DEFAULT = {
     rib: "ML10201001001875706501",
     stripeLink: "https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00",
     fb:"", tk:"", ig:"", tw:"",
+    visioLive: false, audioLive: false,
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
     radioUrl: "",
@@ -1329,6 +1327,8 @@ if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
 if(!state.cfg.stripeLink) state.cfg.stripeLink='https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00';
 ['fb','tk','ig','tw'].forEach(k=>{ if(state.cfg[k]===undefined) state.cfg[k]=''; });
+if(state.cfg.visioLive===undefined) state.cfg.visioLive=false;
+if(state.cfg.audioLive===undefined) state.cfg.audioLive=false;
 /* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
 if(state.cfg.tvChannel!==undefined) delete state.cfg.tvChannel;
 if(state.cfg.tvUrl!==undefined) delete state.cfg.tvUrl;
@@ -1351,6 +1351,7 @@ function go(p){
   if(p==='admin' && state.auth.logged) showDash();
   if(p==='redaction' && window.journoSession) showJournoDash();
   if(p==='adhesion' && window.MALI_GEO){ try{ if(!document.getElementById('adhRegion').options.length || document.getElementById('adhRegion').options.length<2) popRegions('adhRegion'); }catch(e){} }
+  if(p==='visio'){ try{ renderVisioAccess(); }catch(e){} }
 }
 document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
@@ -1860,6 +1861,7 @@ function renderChat(){
 function renderAll(){
   renderFlash();
   renderArmRadio(); renderHomeLive(); renderPodcasts(); renderSocial();
+  try{ renderVisioAccess(); }catch(e){}
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
@@ -1977,7 +1979,38 @@ function envoyerContact(){
 
 /* ==================== VISIO (Jitsi) ==================== */
 let jitApi=null;
+function syncCfgCloud(){ if(window.CLOUD && window.CLOUD.saveSettings){ try{ window.CLOUD.saveSettings({cfg:state.cfg, programme:state.programme}); }catch(e){} } }
+/* Affiche les bons boutons selon le statut admin et l'état "en direct" */
+function renderVisioAccess(){
+  const isAdmin = !!(state.auth && state.auth.logged);
+  const va=document.getElementById('visioActions');
+  if(va){
+    if(isAdmin){
+      va.innerHTML = state.cfg.visioLive
+        ? '<button class="btn" onclick="lancerVisio()">🔴 Rouvrir la salle (en direct)</button> <button class="btn warn sm" onclick="terminerVisio()" style="margin-left:8px">⏹ Terminer pour tous</button>'
+        : '<button class="btn" onclick="lancerVisio()">▶️ Démarrer la conférence (admin)</button>';
+    } else {
+      va.innerHTML = state.cfg.visioLive
+        ? '<button class="btn" onclick="lancerVisio()">🔴 Rejoindre la conférence en direct</button>'
+        : '<p class="muted" style="font-size:13px">🔒 Seul l\'administrateur peut démarrer cette conférence. Revenez lorsqu\'un direct sera annoncé.</p>';
+    }
+  }
+  const aa=document.getElementById('audioActions');
+  if(aa){
+    if(isAdmin){
+      aa.innerHTML = '<button class="btn gold" onclick="animerSalonAudio()">🎙️ '+(state.cfg.audioLive?'Rouvrir en tant qu\'animateur':'Démarrer le salon (admin)')+'</button>'
+        + (state.cfg.audioLive?' <button class="btn warn sm" onclick="terminerSalonAudio()" style="margin-left:8px">⏹ Terminer pour tous</button>':'');
+    } else {
+      aa.innerHTML = state.cfg.audioLive
+        ? '<button class="btn" onclick="rejoindreSalonAudio()">🎤 Rejoindre le débat en direct</button>'
+        : '<p class="muted" style="font-size:13px">🔒 Seul l\'administrateur peut démarrer ce salon. Revenez lorsqu\'un débat sera annoncé.</p>';
+    }
+  }
+}
 function lancerVisio(){
+  const isAdmin = !!(state.auth && state.auth.logged);
+  if(!isAdmin && !state.cfg.visioLive){ toast('🔒 Seul l\'administrateur peut démarrer cette conférence'); return; }
+  if(isAdmin && !state.cfg.visioLive){ state.cfg.visioLive=true; save(); syncCfgCloud(); renderVisioAccess(); }
   const room = (val('visioRoom')||'ARM-Mali-Officiel').replace(/[^A-Za-z0-9\-_]/g,'-');
   const name = val('visioName')||'Membre ARM';
   document.getElementById('visioFrame').innerHTML =
@@ -2000,6 +2033,11 @@ function lancerVisio(){
   setTimeout(function(){ document.getElementById('visioFrame').scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
 }
 function quitterVisio(){ if(jitApi){ try{ jitApi.dispose(); }catch(e){} jitApi=null; } document.getElementById('visioFrame').innerHTML=''; }
+function terminerVisio(){
+  if(!confirm('Terminer la conférence pour tout le monde ?')) return;
+  state.cfg.visioLive=false; save(); syncCfgCloud();
+  quitterVisio(); renderVisioAccess(); toast('⏹ Conférence terminée');
+}
 
 /* ==================== SALON AUDIO ==================== */
 let audioApi=null;
@@ -2026,10 +2064,22 @@ function _lancerSalonAudio(moderateur){
     interfaceConfigOverwrite: { MOBILE_APP_PROMO:false, SHOW_JITSI_WATERMARK:false } });
   setTimeout(function(){ document.getElementById('audioFrame').scrollIntoView({behavior:'smooth',block:'start'}); }, 300);
 }
-function rejoindreSalonAudio(){ _lancerSalonAudio(false); }
-function animerSalonAudio(){ _lancerSalonAudio(true); }
+function rejoindreSalonAudio(){
+  const isAdmin = !!(state.auth && state.auth.logged);
+  if(!isAdmin && !state.cfg.audioLive){ toast('🔒 Seul l\'administrateur peut démarrer ce salon'); return; }
+  _lancerSalonAudio(false);
+}
+function animerSalonAudio(){
+  if(!state.cfg.audioLive){ state.cfg.audioLive=true; save(); syncCfgCloud(); renderVisioAccess(); }
+  _lancerSalonAudio(true);
+}
 function couperTousMicros(){ if(audioApi){ try{ audioApi.executeCommand('muteEveryone'); }catch(e){} } }
 function quitterSalonAudio(){ if(audioApi){ try{ audioApi.dispose(); }catch(e){} audioApi=null; } document.getElementById('audioFrame').innerHTML=''; }
+function terminerSalonAudio(){
+  if(!confirm('Terminer le salon audio pour tout le monde ?')) return;
+  state.cfg.audioLive=false; save(); syncCfgCloud();
+  quitterSalonAudio(); renderVisioAccess(); toast('⏹ Salon terminé');
+}
 
 /* ==================== ADMIN ==================== */
 function loginAdmin(){
