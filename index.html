@@ -982,7 +982,8 @@ header.top{position:sticky;top:0;z-index:55}
             </div>
             <div style="margin-top:8px"><label>Image (URL directe, optionnel)</label><input type="url" id="nImg" placeholder="https://…/photo.jpg"/></div>
             <p class="muted" style="font-size:11px;margin-top:2px">Astuce : faites un clic droit sur l'image → « Copier l'adresse de l'image ». Le lien doit finir par .jpg, .png, .webp…</p>
-            <div style="margin-top:8px"><label>Vidéo (lien YouTube, Facebook ou .mp4, optionnel)</label><input type="url" id="nVid" placeholder="https://youtube.com/watch?v=…"/></div>
+            <div style="margin-top:8px"><label>Vidéo (toutes plateformes, optionnel)</label><input type="url" id="nVid" placeholder="https://…  (YouTube, Vimeo, Dailymotion, Facebook, TikTok, Twitch, .mp4, .webm…)"/></div>
+            <p class="muted" style="font-size:11px;margin-top:2px">🎥 Prise en charge universelle : collez simplement le lien de la vidéo. YouTube, Vimeo, Dailymotion, Facebook, TikTok, Twitch et fichiers directs (.mp4, .webm, .ogg, .mov) sont détectés automatiquement.</p>
             <div style="margin-top:8px"><label>Contenu</label><textarea id="nTxt" style="min-height:160px"></textarea></div>
             <button class="btn" onclick="publierActu()" style="margin-top:10px">📢 Publier l'actualité</button>
             <hr class="s"/>
@@ -1378,15 +1379,45 @@ function initials(n){ return (n||'').split(/\s+/).map(x=>x[0]||'').join('').slic
 function val(id){ const el=document.getElementById(id); return el?(el.value||'').trim():''; }
 
 /* ==================== RADIO & MÉDIAS ==================== */
+/* Détecteur d'URL vidéo universel — retourne :
+   { type:'iframe', embed:'https://…' }  pour YouTube, Vimeo, Dailymotion, Facebook, TikTok, Twitch
+   { type:'file',   src:'https://…' }    pour fichiers directs .mp4/.webm/.ogg/.mov/.m3u8
+   null si non reconnu */
+function detectVideo(url){
+  if(!url) return null;
+  const u=String(url).trim();
+  let m;
+  // Fichier direct (extension)
+  if(/\.(mp4|webm|ogg|ogv|mov|m3u8)(\?|#|$)/i.test(u)) return { type:'file', src:u };
+  // YouTube
+  m=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([\w-]{11})/);
+  if(m) return { type:'iframe', embed:'https://www.youtube.com/embed/'+m[1]+'?rel=0' };
+  // YouTube playlist
+  m=u.match(/[?&]list=([\w-]+)/);
+  if(m && /youtube\.com/.test(u)) return { type:'iframe', embed:'https://www.youtube.com/embed/videoseries?list='+m[1] };
+  // Vimeo
+  m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if(m) return { type:'iframe', embed:'https://player.vimeo.com/video/'+m[1] };
+  // Dailymotion
+  m=u.match(/(?:dailymotion\.com\/(?:video|embed\/video)\/|dai\.ly\/)([a-zA-Z0-9]+)/);
+  if(m) return { type:'iframe', embed:'https://www.dailymotion.com/embed/video/'+m[1] };
+  // Twitch (VOD ou chaîne)
+  m=u.match(/twitch\.tv\/videos\/(\d+)/);
+  if(m) return { type:'iframe', embed:'https://player.twitch.tv/?video=v'+m[1]+'&parent='+location.hostname+'&autoplay=false' };
+  m=u.match(/twitch\.tv\/([A-Za-z0-9_]+)$/);
+  if(m) return { type:'iframe', embed:'https://player.twitch.tv/?channel='+m[1]+'&parent='+location.hostname+'&autoplay=false' };
+  // TikTok
+  m=u.match(/tiktok\.com\/@[^\/]+\/video\/(\d+)/);
+  if(m) return { type:'iframe', embed:'https://www.tiktok.com/embed/v2/'+m[1] };
+  // Facebook (vidéos et Reels)
+  if(/facebook\.com\/.+\/(videos|reel)\//.test(u) || /fb\.watch\//.test(u))
+    return { type:'iframe', embed:'https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u) };
+  return null;
+}
+/* Rétro-compatibilité : ytEmbed renvoie l'URL iframe si possible (utilisée ailleurs, radio, etc.) */
 function ytEmbed(url){
-  if(!url) return '';
-  let id='';
-  if(url.includes('youtube.com/watch?v=')) id=url.split('v=')[1].split('&')[0];
-  else if(url.includes('youtu.be/')) id=url.split('youtu.be/')[1].split('?')[0];
-  else if(url.includes('youtube.com/embed/')) id=url.split('embed/')[1].split('?')[0];
-  if(id) return 'https://www.youtube.com/embed/'+id+'?autoplay=0&rel=0';
-  if(url.includes('facebook.com')) return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(url)+'&show_text=false';
-  return '';
+  const v=detectVideo(url);
+  return (v && v.type==='iframe') ? v.embed : '';
 }
 /* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
 /* ---- Réseaux sociaux (pied de page) ---- */
@@ -1473,9 +1504,16 @@ function ytId(u){
 }
 function actuMediaHTML(a){
   if(a && a.vid){
-    const e=ytEmbed(a.vid);
-    if(e) return '<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000;margin:8px 0"><iframe src="'+e+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>';
-    return '<video controls style="width:100%;border-radius:10px;margin:8px 0"><source src="'+escape(a.vid)+'"/>Votre navigateur ne peut pas lire cette vidéo.</video>';
+    const v=detectVideo(a.vid);
+    if(v && v.type==='iframe'){
+      return '<div style="position:relative;width:100%;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000;margin:8px 0">'+
+        '<iframe src="'+escape(v.embed)+'" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe></div>';
+    }
+    if(v && v.type==='file'){
+      return '<video controls preload="metadata" playsinline style="width:100%;max-height:520px;border-radius:10px;margin:8px 0;background:#000"><source src="'+escape(v.src)+'"/>Votre navigateur ne peut pas lire cette vidéo.</video>';
+    }
+    // Lien inconnu : bouton de repli pour ne pas casser l'article
+    return '<p style="margin:8px 0"><a href="'+escape(a.vid)+'" target="_blank" rel="noopener" style="color:var(--vert-d);font-weight:600">▶ Regarder la vidéo</a></p>';
   }
   if(a && a.img) return '<img src="'+escape(a.img)+'" style="width:100%;border-radius:10px;margin:8px 0" loading="lazy" alt=""/>';
   return '';
