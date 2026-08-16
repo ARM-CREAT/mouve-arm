@@ -280,6 +280,19 @@ header.top{background:rgba(255,253,248,.94)}
 .pm-utility .links a:hover,.pm-utility .links button:hover{color:var(--vert)}
 .pm-utility .live{color:var(--rouge);display:inline-flex;align-items:center;gap:.35rem;font-weight:600}
 .pm-utility .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rouge);animation:blink 1.4s infinite}
+/* Ticker financier défilant */
+.pm-ticker{background:#0a1a10;color:#f4f2ea;overflow:hidden;position:relative;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:.78rem}
+.pm-ticker-label{position:absolute;top:0;left:0;bottom:0;background:var(--rouge);color:#fff;font-weight:700;padding:.55rem .8rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;z-index:2;display:flex;align-items:center;gap:.4rem}
+.pm-ticker-label::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+.pm-ticker-track{display:flex;gap:2.4rem;padding:.55rem 0;padding-left:110px;white-space:nowrap;animation:tickerScroll 55s linear infinite;will-change:transform}
+.pm-ticker:hover .pm-ticker-track{animation-play-state:paused}
+.pm-ticker-item{display:inline-flex;align-items:center;gap:.5rem}
+.pm-ticker-name{color:#cfe3d4;font-weight:600}
+.pm-ticker-val{color:#fff}
+.pm-ticker-up{color:#4ade80;font-weight:700}
+.pm-ticker-down{color:#f87171;font-weight:700}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:640px){.pm-ticker-label{padding:.5rem .55rem;font-size:.62rem}.pm-ticker-track{padding-left:90px;gap:1.6rem;font-size:.72rem;animation-duration:40s}}
 .pm-masthead{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;padding:14px 20px}
 .pm-mast-left,.pm-mast-right{display:flex;gap:.4rem;align-items:center}
 .pm-mast-right{justify-content:flex-end}
@@ -431,6 +444,12 @@ header.top{position:sticky;top:0;z-index:55}
       <button onclick="go('redaction')">Espace rédaction →</button>
     </div>
   </div>
+</div>
+
+<!-- Ticker financier temps réel (cryptos + matières premières + devises) -->
+<div class="pm-ticker" id="pmTicker" aria-label="Cours en temps réel" style="display:none">
+  <div class="pm-ticker-label">MARCHÉS</div>
+  <div class="pm-ticker-track" id="pmTickerTrack"></div>
 </div>
 
 <header class="top">
@@ -1419,6 +1438,52 @@ function ytEmbed(url){
   const v=detectVideo(url);
   return (v && v.type==='iframe') ? v.embed : '';
 }
+/* ---- Ticker financier temps réel ---- */
+const TICKER_CACHE_KEY='arm_ticker_cache_v1';
+const TICKER_TTL=180000; // 3 min
+function tickerItemHTML(name, price, changePct, unit){
+  const cls = changePct>=0 ? 'pm-ticker-up' : 'pm-ticker-down';
+  const arrow = changePct>=0 ? '▲' : '▼';
+  const chg = (Math.abs(changePct)).toFixed(2)+'%';
+  const val = (price>=1000?price.toLocaleString('fr-FR',{maximumFractionDigits:2}):price.toFixed(2)) + (unit||'');
+  return `<span class="pm-ticker-item"><span class="pm-ticker-name">${escape(name)}</span><span class="pm-ticker-val">${val}</span><span class="${cls}">${arrow} ${chg}</span></span>`;
+}
+function tickerRender(items){
+  if(!items || !items.length) return;
+  const box=document.getElementById('pmTicker'); const track=document.getElementById('pmTickerTrack');
+  if(!box || !track) return;
+  const html=items.map(i=>tickerItemHTML(i.name,i.price,i.change,i.unit)).join('');
+  // On duplique le contenu pour un défilement continu sans "coupure"
+  track.innerHTML = html + html;
+  box.style.display='block';
+}
+function tickerLoad(){
+  try{
+    const c=JSON.parse(localStorage.getItem(TICKER_CACHE_KEY)||'null');
+    if(c && Array.isArray(c.items) && (Date.now()-c.t)<TICKER_TTL){ tickerRender(c.items); return; }
+  }catch(e){}
+  // CoinGecko : API publique, gratuite, sans clé
+  const ids='bitcoin,ethereum,binancecoin,solana,ripple,tether';
+  fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=eur&include_24hr_change=true')
+    .then(r=>r.json())
+    .then(d=>{
+      const label={bitcoin:'Bitcoin',ethereum:'Ethereum',binancecoin:'BNB',solana:'Solana',ripple:'XRP',tether:'USDT'};
+      const items=[];
+      Object.keys(label).forEach(k=>{
+        if(d[k] && d[k].eur!=null){
+          items.push({ name:label[k], price:d[k].eur, change:(d[k].eur_24h_change||0), unit:' €' });
+        }
+      });
+      if(items.length){
+        try{ localStorage.setItem(TICKER_CACHE_KEY, JSON.stringify({t:Date.now(), items})); }catch(e){}
+        tickerRender(items);
+      }
+    })
+    .catch(()=>{ /* silencieux : si l'API ne répond pas, on n'affiche simplement pas le bandeau */ });
+}
+/* Rafraîchir toutes les 3 minutes */
+setInterval(tickerLoad, TICKER_TTL);
+
 /* Extrait l'identifiant de chaîne YouTube (UC…) depuis un ID ou une URL /channel/UC… */
 /* ---- Réseaux sociaux (pied de page) ---- */
 function renderSocial(){
@@ -2763,6 +2828,7 @@ document.getElementById('chatName').addEventListener('input', renderChat);
 /* Init */
 function init(){
   popRegions('adhRegion'); popRegions('adhFilterRegion', true); majMontants();
+  try{ tickerLoad(); }catch(e){}
   document.getElementById('yr').textContent = new Date().getFullYear();
   const pmd=document.getElementById('pmDate');
   if(pmd){
