@@ -623,7 +623,8 @@ header.top{position:sticky;top:0;z-index:55}
 
   <div class="card" style="border-left:4px solid var(--rouge)">
     <h4 style="color:var(--vert-d)">📹 Vidéo Conférence — Salle officielle</h4>
-    <p class="muted">Rejoignez la salle de conférence officielle de l'ARM. Aucun téléchargement — la salle s'ouvre directement dans votre navigateur (Jitsi Meet, gratuit et sécurisé).</p>
+    <p class="muted">Rejoignez la salle de conférence officielle de l'ARM, directement depuis ce site.</p>
+    <div style="background:#e9f5ec;border:1px solid #bfe0c8;border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:13px;color:var(--vert-d)">✅ <strong>Aucune application à installer.</strong> Pas besoin de l'appli Jitsi : la conférence fonctionne dans votre navigateur (Chrome, Safari, Firefox, Samsung Internet…) sur téléphone, tablette et ordinateur. Autorisez simplement la caméra et le micro quand le navigateur le demande.</div>
     <div class="form-row">
       <div><label>Nom de la salle</label><input id="visioRoom" type="text" value="ARM-Mali-Officiel"/></div>
       <div><label>Votre nom</label><input id="visioName" type="text" placeholder="Votre nom"/></div>
@@ -2116,7 +2117,7 @@ function renderVisioAccess(){
         : '<button class="btn" onclick="lancerVisio()">▶️ Démarrer la conférence (admin)</button>';
     } else {
       va.innerHTML = state.cfg.visioLive
-        ? '<button class="btn" onclick="lancerVisio()">🔴 Rejoindre la conférence en direct</button>'
+        ? '<button class="btn" onclick="lancerVisio()">🔴 Rejoindre la conférence en direct</button><p class="muted" style="font-size:12px;margin-top:6px">Sans application : un clic suffit, la vidéo s\'ouvre ici dans votre navigateur.</p>'
         : '<p class="muted" style="font-size:13px">🔒 Seul l\'administrateur peut démarrer cette conférence. Revenez lorsqu\'un direct sera annoncé.</p>';
     }
   }
@@ -2132,6 +2133,16 @@ function renderVisioAccess(){
     }
   }
 }
+/* Lien Jitsi qui reste dans le navigateur (désactive l'invite « télécharger l'application ») */
+function jitsiWebUrl(room, name, audioOnly){
+  var p=['config.disableDeepLinking=true','config.prejoinPageEnabled=false','interfaceConfig.MOBILE_APP_PROMO=false'];
+  if(audioOnly){ p.push('config.startAudioOnly=true','config.startWithVideoMuted=true'); }
+  if(name) p.push('userInfo.displayName='+encodeURIComponent('"'+name+'"'));
+  return 'https://meet.jit.si/'+encodeURIComponent(room)+'#'+p.join('&');
+}
+function jitsiWebBtn(room, name, audioOnly){
+  return '<a href="'+jitsiWebUrl(room,name,audioOnly)+'" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#0a3a1c;border-radius:8px;padding:6px 14px;font-weight:600;text-decoration:none;margin-right:8px">🌐 Ouvrir dans le navigateur</a>';
+}
 function lancerVisio(){
   const isAdmin = !!(state.auth && state.auth.logged);
   if(!isAdmin && !state.cfg.visioLive){ toast('🔒 Seul l\'administrateur peut démarrer cette conférence'); return; }
@@ -2142,9 +2153,9 @@ function lancerVisio(){
     '<div style="background:#0a3a1c;border-radius:12px;padding:12px;margin-top:10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
         '<div style="color:#fff;font-size:14px">🔴 Salle : <strong style="color:#f4c419">' + room + '</strong></div>' +
-        '<button onclick="quitterVisio()" style="background:#c8102e;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600">✕ Quitter</button>' +
+        '<div>' + jitsiWebBtn(room, name, false) + '<button onclick="quitterVisio()" style="background:#c8102e;color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600">✕ Quitter</button></div>' +
       '</div><div id="jit" style="height:560px;border-radius:8px;overflow:hidden;background:#000"></div>' +
-      '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom : <strong style="color:#f4c419">' + room + '</strong></p></div>';
+      '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom : <strong style="color:#f4c419">' + room + '</strong><br>Sans application : si l\'image reste noire ou si une invite vous propose une appli, touchez « 🌐 Ouvrir dans le navigateur ».</p></div>';
   if(jitApi){ try{ jitApi.dispose(); }catch(e){} }
   const opts = { roomName: room, parentNode: document.getElementById('jit'), userInfo: { displayName: name },
     configOverwrite: { prejoinPageEnabled:false, startWithVideoMuted:false, startWithAudioMuted:false, disableDeepLinking:true, requireDisplayName:false },
@@ -2175,7 +2186,7 @@ function _lancerSalonAudio(moderateur){
     '<div style="background:#0a3a1c;border-radius:12px;padding:12px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
         '<div style="color:#fff;font-size:14px">🎤 Salon : <strong style="color:#f4c419">'+room+'</strong>'+(moderateur?' · Animateur':' · Auditeur')+'</div>' +
-        '<div>'+btnMute+btnQuit+'</div></div>' +
+        '<div>'+jitsiWebBtn(room, name, true)+btnMute+btnQuit+'</div></div>' +
       '<div id="audioJit" style="height:480px;border-radius:8px;overflow:hidden;background:#000"></div>' +
       '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom : <strong style="color:#f4c419">'+room+'</strong></p></div>';
   if(audioApi){ try{ audioApi.dispose(); }catch(e){} }
