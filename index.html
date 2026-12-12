@@ -2135,7 +2135,8 @@ function renderVisioAccess(){
 }
 /* Lien Jitsi qui reste dans le navigateur (désactive l'invite « télécharger l'application ») */
 function jitsiWebUrl(room, name, audioOnly){
-  var p=['config.disableDeepLinking=true','config.prejoinPageEnabled=false','interfaceConfig.MOBILE_APP_PROMO=false'];
+  var p=['config.disableDeepLinking=true','config.prejoinPageEnabled=false','interfaceConfig.MOBILE_APP_PROMO=false','config.disableAP=false','config.disableAEC=false','config.disableNS=false','config.disableAGC=false','config.disableHPF=false','config.enableNoisyMicDetection=true','config.stereo=false'];
+  if(!(state.auth && state.auth.logged)) p.push('config.startWithAudioMuted=true');
   if(audioOnly){ p.push('config.startAudioOnly=true','config.startWithVideoMuted=true'); }
   if(name) p.push('userInfo.displayName='+encodeURIComponent('"'+name+'"'));
   return 'https://meet.jit.si/'+encodeURIComponent(room)+'#'+p.join('&');
@@ -2158,10 +2159,10 @@ function lancerVisio(){
       '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom : <strong style="color:#f4c419">' + room + '</strong><br>Sans application : si l\'image reste noire ou si une invite vous propose une appli, touchez « 🌐 Ouvrir dans le navigateur ».</p></div>';
   if(jitApi){ try{ jitApi.dispose(); }catch(e){} }
   const opts = { roomName: room, parentNode: document.getElementById('jit'), userInfo: { displayName: name },
-    configOverwrite: { prejoinPageEnabled:false, startWithVideoMuted:false, startWithAudioMuted:false, disableDeepLinking:true, requireDisplayName:false },
+    configOverwrite: { prejoinPageEnabled:false, startWithVideoMuted:false, startWithAudioMuted:!isAdmin, disableDeepLinking:true, requireDisplayName:false, disableAP:false, disableAEC:false, disableNS:false, disableAGC:false, disableHPF:false, enableNoisyMicDetection:true, enableTalkWhileMuted:true, stereo:false },
     interfaceConfigOverwrite: { MOBILE_APP_PROMO:false, SHOW_JITSI_WATERMARK:false, SHOW_WATERMARK_FOR_GUESTS:false } };
   if(typeof JitsiMeetExternalAPI === 'undefined'){
-    const params = ['config.prejoinPageEnabled=false','config.startWithVideoMuted=false','config.startWithAudioMuted=false','config.disableDeepLinking=true','interfaceConfig.MOBILE_APP_PROMO=false','interfaceConfig.SHOW_JITSI_WATERMARK=false','userInfo.displayName='+encodeURIComponent('"'+name+'"')].join('&');
+    const params = ['config.prejoinPageEnabled=false','config.startWithVideoMuted=false','config.startWithAudioMuted='+(isAdmin?'false':'true'),'config.disableDeepLinking=true','config.disableAP=false','config.disableAEC=false','config.disableNS=false','config.disableAGC=false','config.disableHPF=false','config.enableNoisyMicDetection=true','config.stereo=false','interfaceConfig.MOBILE_APP_PROMO=false','interfaceConfig.SHOW_JITSI_WATERMARK=false','userInfo.displayName='+encodeURIComponent('"'+name+'"')].join('&');
     document.getElementById('jit').innerHTML = '<iframe src="https://meet.jit.si/'+encodeURIComponent(room)+'#'+params+'" style="width:100%;height:100%;border:0" allow="camera;microphone;display-capture;fullscreen;autoplay"></iframe>';
     return;
   }
@@ -2191,12 +2192,12 @@ function _lancerSalonAudio(moderateur){
       '<p style="color:#cfe3d4;font-size:13px;margin-top:10px;text-align:center">📱 Partagez ce nom : <strong style="color:#f4c419">'+room+'</strong></p></div>';
   if(audioApi){ try{ audioApi.dispose(); }catch(e){} }
   if(typeof JitsiMeetExternalAPI === 'undefined'){
-    const params = ['config.prejoinPageEnabled=false','config.startWithVideoMuted=true','config.startWithAudioMuted='+(moderateur?'false':'true'),'config.startAudioOnly=true','config.disableDeepLinking=true','interfaceConfig.MOBILE_APP_PROMO=false','userInfo.displayName='+encodeURIComponent('"'+name+'"')].join('&');
+    const params = ['config.prejoinPageEnabled=false','config.startWithVideoMuted=true','config.startWithAudioMuted='+(moderateur?'false':'true'),'config.startAudioOnly=true','config.disableDeepLinking=true','config.disableAP=false','config.disableAEC=false','config.disableNS=false','config.disableAGC=false','config.disableHPF=false','config.enableNoisyMicDetection=true','config.stereo=false','interfaceConfig.MOBILE_APP_PROMO=false','userInfo.displayName='+encodeURIComponent('"'+name+'"')].join('&');
     document.getElementById('audioJit').innerHTML = '<iframe src="https://meet.jit.si/'+encodeURIComponent(room)+'#'+params+'" style="width:100%;height:100%;border:0" allow="microphone;autoplay"></iframe>';
     return;
   }
   audioApi = new JitsiMeetExternalAPI('meet.jit.si', { roomName: room, parentNode: document.getElementById('audioJit'), userInfo: { displayName: name },
-    configOverwrite: { prejoinPageEnabled:false, startAudioOnly:true, startWithVideoMuted:true, startWithAudioMuted:!moderateur, disableDeepLinking:true, requireDisplayName:false },
+    configOverwrite: { prejoinPageEnabled:false, startAudioOnly:true, startWithVideoMuted:true, startWithAudioMuted:!moderateur, disableDeepLinking:true, requireDisplayName:false, disableAP:false, disableAEC:false, disableNS:false, disableAGC:false, disableHPF:false, enableNoisyMicDetection:true, enableTalkWhileMuted:true, stereo:false },
     interfaceConfigOverwrite: { MOBILE_APP_PROMO:false, SHOW_JITSI_WATERMARK:false } });
   setTimeout(function(){ document.getElementById('audioFrame').scrollIntoView({behavior:'smooth',block:'start'}); }, 300);
 }
@@ -2248,7 +2249,7 @@ function studioBtns(state_){
 function studioCamera(){
   if(_stStream){ studioClose(); return; }
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('⚠️ Caméra non disponible sur ce navigateur'); return; }
-  navigator.mediaDevices.getUserMedia({ video:{ facingMode:_stFacing, width:{ideal:1280}, height:{ideal:720} }, audio:true })
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:_stFacing, width:{ideal:1280}, height:{ideal:720} }, audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } })
     .then(function(s){
       _stStream=s;
       var v=document.getElementById('studioVideo'); v.srcObject=s;
