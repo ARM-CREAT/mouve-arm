@@ -27,12 +27,12 @@
   "shortcuts": [
     {
       "name": "Adhérer",
-      "url": "/#adherer",
+      "url": "/#adhesion",
       "description": "Devenir adhérent de l'ARM"
     },
     {
       "name": "Soutenir",
-      "url": "/#soutenir",
+      "url": "/#dons",
       "description": "Soutenir financièrement l'ARM"
     },
     {
