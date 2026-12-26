@@ -900,10 +900,9 @@ header.top{position:sticky;top:0;z-index:55}
     <div class="card" style="max-width:480px;margin:0 auto">
       <p>Cet espace est réservé à l'administrateur officiel du mouvement ARM. Toute publication apparaît immédiatement dans l'interface publique.</p>
       <form onsubmit="event.preventDefault();loginAdmin()">
-        <div><label>Identifiant</label><input type="text" id="admUser" autocomplete="username" required/></div>
-        <div style="margin-top:10px"><label>Mot de passe</label><input type="password" id="admPass" autocomplete="current-password" required/></div>
+        <div><label>Mot de passe administrateur</label><input type="password" id="admPass" autocomplete="current-password" required autofocus/></div>
         <button class="btn" type="submit" style="margin-top:14px">🔓 Se connecter</button>
-        <p id="admErr" style="color:var(--rouge);margin-top:10px;display:none">Identifiants incorrects.</p>
+        <p id="admErr" style="color:var(--rouge);margin-top:10px;display:none">Mot de passe incorrect.</p>
       </form>
     </div>
   </div>
@@ -1364,7 +1363,7 @@ const DEFAULT = {
   ],
   actu: [], evt: [], medias: [], adh: [], dons: [], msgs: [], chat: [], newsletter: [],
   flash: "", comments: [], podcasts: [], journalists: [], drafts: [],
-  auth: { user: 'bouadiakite', pass: 'boua1985' },
+  auth: { logged: false },
   seq: 1
 };
 function load(){
@@ -1394,6 +1393,9 @@ if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'
 if(!state.cfg.stripeLink) state.cfg.stripeLink='https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00';
 ['fb','tk','ig','tw','cldName','cldPreset'].forEach(k=>{ if(state.cfg[k]===undefined) state.cfg[k]=''; });
 if(state.cfg.visioLive===undefined) state.cfg.visioLive=false;
+if(!state.auth) state.auth={ logged:false };
+if(state.auth.pass!==undefined) delete state.auth.pass;
+if(state.auth.user!==undefined) delete state.auth.user;
 if(state.cfg.audioLive===undefined) state.cfg.audioLive=false;
 /* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
 if(state.cfg.tvChannel!==undefined) delete state.cfg.tvChannel;
@@ -2415,10 +2417,30 @@ function studioDel(id){
 }
 
 /* ==================== ADMIN ==================== */
+/* Connexion admin : un seul mot de passe. Seule son empreinte (SHA-256) est dans le code, jamais le mot de passe en clair. */
+var ADM_HASH_DEFAULT='46738c41f8089e0ddf52754f291dcd1a31d7bf8a6a4586b7b9bb5de2ce57e499';
+function sha256Hex(s, cb){
+  try{
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){
+      var a=new Uint8Array(buf), h='';
+      for(var i=0;i<a.length;i++){ h+=('0'+a[i].toString(16)).slice(-2); }
+      cb(h);
+    }, function(){ cb(''); });
+  }catch(e){ cb(''); }
+}
+function admHash(){ return (state.cfg && state.cfg.admHash) || ADM_HASH_DEFAULT; }
 function loginAdmin(){
-  const u=val('admUser'), p=val('admPass');
-  if(u===state.auth.user && p===state.auth.pass){ state.auth.logged=true; save(); showDash(); }
-  else { document.getElementById('admErr').style.display='block'; }
+  var p=val('admPass'), err=document.getElementById('admErr');
+  if(!p){ err.textContent='Saisissez le mot de passe.'; err.style.display='block'; return; }
+  sha256Hex(p, function(h){
+    if(!h){ err.textContent='Navigateur trop ancien : mettez-le à jour pour vous connecter.'; err.style.display='block'; return; }
+    if(h!==admHash()){ err.textContent='Mot de passe incorrect.'; err.style.display='block'; return; }
+    err.style.display='none';
+    document.getElementById('admPass').value='';
+    state.auth.logged=true; save(); showDash(); renderAll();
+    toast('✓ Connecté en administrateur');
+    if(window.CLOUD && window.CLOUD.loginPwd) window.CLOUD.loginPwd(p);
+  });
 }
 function logoutAdmin(){ state.auth.logged=false; save(); document.getElementById('adminLogin').style.display='block'; document.getElementById('adminDash').style.display='none'; }
 function showDash(){
@@ -2751,9 +2773,17 @@ function renderDrafts(){
 
 function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); state.cfg.fb=val('pFb'); state.cfg.tk=val('pTk'); state.cfg.ig=val('pIg'); state.cfg.tw=val('pTw'); state.cfg.cldName=(val('pCldName')||'').trim(); state.cfg.cldPreset=(val('pCldPreset')||'').trim(); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
-  if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
-  state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
-  document.getElementById('pPass1').value=''; document.getElementById('pPass2').value='';
+  var p1=val('pPass1');
+  if(p1!==val('pPass2') || !p1){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
+  if(p1.length<6){ toast('⚠️ 6 caractères minimum'); return; }
+  sha256Hex(p1, function(h){
+    if(!h){ toast('⚠️ Navigateur trop ancien'); return; }
+    state.cfg.admHash=h; save();
+    try{ syncCfgCloud(); }catch(e){}
+    if(window.CLOUD && window.CLOUD.changePwd) window.CLOUD.changePwd(p1);
+    toast('🔐 Mot de passe modifié sur tous les appareils');
+    document.getElementById('pPass1').value=''; document.getElementById('pPass2').value='';
+  });
 }
 let editingMb=null;
 function ajouterMembre(){

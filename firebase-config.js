@@ -14,7 +14,7 @@ import {
   deleteDoc, updateDoc, getDoc, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 // Initialiser Firebase
 const app = initializeApp(firebaseConfig);
@@ -66,6 +66,31 @@ window.CLOUD = {
   },
 
   login: async (email, pwd) => signInWithEmailAndPassword(auth, email, pwd),
+
+  // Connexion cloud avec le seul mot de passe : essaie l'email retenu puis les emails admin connus
+  loginPwd: async (pwd) => {
+    if (auth.currentUser) return true;
+    let saved = '';
+    try { saved = localStorage.getItem('arm_fb_email') || ''; } catch (e) {}
+    const list = [saved, 'admin@arm-mali.org', 'bouadiakite@arm-mali.org', 'bouadiakite@gmail.com']
+      .filter((x, i, a) => x && a.indexOf(x) === i);
+    for (const email of list) {
+      try {
+        await signInWithEmailAndPassword(auth, email, pwd);
+        try { localStorage.setItem('arm_fb_email', email); } catch (e) {}
+        return true;
+      } catch (e) {
+        if (e && e.code === 'auth/too-many-requests') break;
+      }
+    }
+    if (window.toast) window.toast('⚠️ Connecté, mais le cloud refuse ce mot de passe : vos publications risquent de ne pas être enregistrées. Voir Firebase → Authentication.');
+    return false;
+  },
+  changePwd: async (pwd) => {
+    if (!auth.currentUser) return;
+    try { await updatePassword(auth.currentUser, pwd); }
+    catch (e) { if (window.toast) window.toast('⚠️ Mot de passe du cloud non changé : déconnectez-vous, reconnectez-vous puis réessayez'); }
+  },
   logout: async () => signOut(auth)
 };
 
@@ -153,7 +178,9 @@ whenReady(() => {
   }
 
   // ---------- Synchronisation auth ----------
+  let hadUser = false;
   onAuthStateChanged(auth, user => {
+    if (user) hadUser = true;
     window.CLOUD.signedIn = !!user;
     window.CLOUD.user = user;
     if (user) {
@@ -173,18 +200,13 @@ whenReady(() => {
       });
       if (window.renderAll) window.renderAll();
     } else {
-      window.state.auth.logged = false;
+      // Ne déconnecte l'admin que s'il était connecté au cloud puis s'en est déconnecté
+      if (hadUser) window.state.auth.logged = false;
       indic('☁️ Cloud connecté');
       if (window.renderAll) window.renderAll();
     }
   });
 
-  // ---------- Adapter le formulaire de login (email Firebase) ----------
-  const u = document.getElementById('admUser');
-  if (u) {
-    u.type = 'email'; u.placeholder = 'votre@email.firebase';
-    const lab = u.previousElementSibling; if (lab) lab.textContent = 'Email administrateur';
-  }
 
   // =============================================================
   // MONKEY-PATCH des fonctions CRUD pour pousser vers le cloud
@@ -296,23 +318,6 @@ whenReady(() => {
     };
   });
 
-  if (window.loginAdmin) {
-    orig.loginAdmin = window.loginAdmin;
-    window.loginAdmin = async function () {
-      const u = window.val('admUser');
-      const p = window.val('admPass');
-      const email = u.includes('@') ? u : (u + '@arm-mali.org');
-      try {
-        await window.CLOUD.login(email, p);
-      } catch (e) {
-        const err = document.getElementById('admErr');
-        if (err) {
-          err.style.display = 'block';
-          err.textContent = '❌ ' + (e.code === 'auth/invalid-credential' ? 'Email ou mot de passe incorrect.' : (e.message || e.code));
-        }
-      }
-    };
-  }
   if (window.logoutAdmin) {
     orig.logoutAdmin = window.logoutAdmin;
     window.logoutAdmin = async function () {
