@@ -40,7 +40,12 @@ window.CLOUD = {
     const clean = JSON.parse(JSON.stringify(item));
     delete clean._cid;
     try { return (await addDoc(collection(db, coll), clean)).id; }
-    catch (e) { console.error('cloud.push', k, e); window.toast?.('⚠️ '+e.code); }
+    catch (e) {
+      console.error('cloud.push', k, e);
+      const msg = e && e.code === 'permission-denied' ? '⚠️ Non enregistré dans le cloud : connectez-vous en administrateur'
+        : (e && /size|exceeds|too large/i.test(e.message || '') ? '⚠️ Fichier trop lourd pour le cloud : utilisez un lien vidéo' : '⚠️ Cloud : ' + ((e && e.code) || 'erreur'));
+      if (window.toast) window.toast(msg);
+    }
   },
 
   remove: async (k, _cid) => {
@@ -82,6 +87,7 @@ whenReady(() => {
 
   // ---------- Écoute temps réel des collections ----------
   const seenNonEmpty = {};
+  const retried = {};
   Object.entries(COLLS).forEach(([k, coll]) => {
     onSnapshot(collection(db, coll), snap => {
       const arr = [];
@@ -91,6 +97,18 @@ whenReady(() => {
       if (arr.length > 0) seenNonEmpty[k] = true;
       if (arr.length === 0 && !seenNonEmpty[k] && k === 'bureau' && (window.state.bureau || []).length > 0) {
         return;
+      }
+      // Ne jamais effacer une publication locale pas encore arrivée dans le cloud :
+      // on la garde affichée et on la renvoie (une fois) si l'admin est connecté.
+      if (k === 'actu' || k === 'evt' || k === 'medias') {
+        const ids = {};
+        arr.forEach(x => { if (x && x.id) ids[x.id] = true; });
+        const pending = (window.state[k] || []).filter(x => x && !x._cid && x.id && !ids[x.id]);
+        pending.forEach(x => {
+          arr.push(x);
+          if (window.CLOUD.signedIn && !retried[k + x.id]) { retried[k + x.id] = true; window.CLOUD.push(k, x); }
+        });
+        arr.sort((a, b) => (b.date || 0) - (a.date || 0));
       }
       window.state[k] = arr;
       window.renderAll();
@@ -148,9 +166,16 @@ whenReady(() => {
         window.showDash?.();
       }
       seedCloudIfFirstTime();
+      ['actu', 'evt', 'medias'].forEach(k => {
+        (window.state[k] || []).forEach(x => {
+          if (x && !x._cid && x.id && !retried[k + x.id]) { retried[k + x.id] = true; window.CLOUD.push(k, x); }
+        });
+      });
+      if (window.renderAll) window.renderAll();
     } else {
       window.state.auth.logged = false;
       indic('☁️ Cloud connecté');
+      if (window.renderAll) window.renderAll();
     }
   });
 

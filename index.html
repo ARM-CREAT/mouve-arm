@@ -1021,9 +1021,11 @@ header.top{position:sticky;top:0;z-index:55}
             <div style="margin-top:8px"><label>Catégorie</label>
               <select id="nCat"><option>Communiqué</option><option>Annonce</option><option>Mobilisation</option><option>Urgence nationale</option><option>Campagne</option><option>Mali</option><option>AES</option><option>Afrique</option><option>International</option><option>Politique</option><option>Économie</option><option>Sécurité & Défense</option><option>Société</option><option>Culture</option><option>Sport</option><option>Santé</option><option>Éducation</option><option>Technologie</option><option>Environnement</option></select>
             </div>
-            <div style="margin-top:8px"><label>Image (URL directe, optionnel)</label><input type="url" id="nImg" placeholder="https://…/photo.jpg"/></div>
+            <div style="margin-top:8px"><label>Image (lien direct, ou photo de l'appareil)</label><input type="url" id="nImg" placeholder="https://…/photo.jpg"/></div>
+            <div style="margin-top:6px"><label class="btn sm alt" style="cursor:pointer;display:inline-block">📷 Choisir une photo<input type="file" accept="image/*" style="display:none" onchange="choisirPhotoPour(this,'nImg','nImgPrev')"/></label> <span id="nImgPrev" class="muted" style="font-size:12px"></span></div>
             <p class="muted" style="font-size:11px;margin-top:2px">Astuce : faites un clic droit sur l'image → « Copier l'adresse de l'image ». Le lien doit finir par .jpg, .png, .webp…</p>
             <div style="margin-top:8px"><label>Vidéo (toutes plateformes, optionnel)</label><input type="url" id="nVid" placeholder="https://…  (YouTube, Vimeo, Dailymotion, Facebook, TikTok, Twitch, .mp4, .webm…)"/></div>
+            <div style="margin-top:6px"><label class="btn sm alt" style="cursor:pointer;display:inline-block">🎥 Choisir une vidéo<input type="file" accept="video/*" style="display:none" onchange="choisirVideoPour(this,'nVid','nVidPrev')"/></label> <span id="nVidPrev" class="muted" style="font-size:12px"></span></div>
             <p class="muted" style="font-size:11px;margin-top:2px">🎥 Prise en charge universelle : collez simplement le lien de la vidéo. YouTube, Vimeo, Dailymotion, Facebook, TikTok, Twitch et fichiers directs (.mp4, .webm, .ogg, .mov) sont détectés automatiquement.</p>
             <div style="margin-top:8px"><label>Contenu</label><textarea id="nTxt" style="min-height:160px"></textarea></div>
             <button class="btn" onclick="publierActu()" style="margin-top:10px">📢 Publier l'actualité</button>
@@ -1096,7 +1098,7 @@ header.top{position:sticky;top:0;z-index:55}
             <div style="background:#f1faf3;border:2px dashed var(--vert);padding:18px;border-radius:12px;margin-bottom:10px;text-align:center">
               <label style="display:block;margin-bottom:8px;font-size:15px">📁 Sélectionnez une photo ou une vidéo depuis votre appareil</label>
               <input type="file" id="mdFile" accept="image/*,video/*" onchange="chargerFichierMedia()" style="display:block;margin:0 auto"/>
-              <p class="muted" style="font-size:12px;margin:10px 0 0">📷 Photos : redimensionnées automatiquement<br>🎬 Vidéos courtes : max 800 Ko</p>
+              <p class="muted" style="font-size:12px;margin:10px 0 0">📷 Photos : compressées automatiquement<br>🎬 Vidéos : sans limite si l'hébergeur vidéo gratuit est activé (Admin → Paramètres), sinon 600 Ko max</p>
               <div id="mdPreview" style="margin-top:14px"></div>
             </div>
             <input type="hidden" id="mdUrl"/>
@@ -1192,6 +1194,13 @@ header.top{position:sticky;top:0;z-index:55}
             <div style="margin-top:10px"><label>💳 Lien de paiement Stripe (dons par carte)</label><input type="url" id="pStripe" placeholder="https://donate.stripe.com/... ou https://buy.stripe.com/..."/></div>
             <p class="muted" style="font-size:12px;margin-top:6px">Collez ici votre <strong>Lien de paiement</strong> créé sur dashboard.stripe.com → « Liens de paiement ». Laissez vide pour désactiver le paiement par carte. Aucune clé secrète ici — uniquement le lien public.</p>
             <hr class="s"/>
+            <h4>🎬 Vidéos depuis l'appareil (hébergeur gratuit, optionnel)</h4>
+            <p class="muted" style="font-size:12px;margin:4px 0 10px">Pour publier des vidéos longues depuis votre téléphone : créez un compte gratuit sur <strong>cloudinary.com</strong> (sans carte bancaire), puis Settings → Upload → <em>Add upload preset</em> en mode <strong>Unsigned</strong>. Collez ici le <em>Cloud name</em> et le nom du preset. Laissé vide : vidéos courtes uniquement (600 Ko).</p>
+            <div class="form-row">
+              <div><label>Cloud name</label><input type="text" id="pCldName" placeholder="ex. arm-mali"/></div>
+              <div><label>Upload preset (Unsigned)</label><input type="text" id="pCldPreset" placeholder="ex. arm_public"/></div>
+            </div>
+            <hr class="s"/>
             <h4>📱 Réseaux sociaux</h4>
             <p class="muted" style="font-size:12px;margin:4px 0 10px">Collez les liens complets de vos pages. Laissez vide pour masquer l'icône correspondante.</p>
             <div class="form-row">
@@ -1278,6 +1287,7 @@ header.top{position:sticky;top:0;z-index:55}
 </footer>
 
 <button class="share-fab" onclick="partager()" title="Partager l'ARM">📤</button>
+<button id="quickPubBtn" onclick="ouvrirPublication()" title="Publier sur le site" style="display:none;position:fixed;bottom:88px;left:22px;width:54px;height:54px;border-radius:50%;border:0;background:var(--rouge);color:#fff;font-size:26px;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.26);cursor:pointer;z-index:61">＋</button>
 
 <div class="install" id="installBanner">
   <strong>📲 Installer ARM</strong>
@@ -1336,7 +1346,7 @@ const DEFAULT = {
     mm: "+223 77 80 77 56",
     rib: "ML10201001001875706501",
     stripeLink: "https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00",
-    fb:"", tk:"", ig:"", tw:"",
+    fb:"", tk:"", ig:"", tw:"", cldName:"", cldPreset:"",
     visioLive: false, audioLive: false,
     adresse: "Bamako, Sebenikoro, rue 530, porte 245, Mali",
     mail: "contact@arm-mali.org",
@@ -1361,14 +1371,28 @@ function load(){
   try{ const r = localStorage.getItem(STORE_KEY); if(r) return JSON.parse(r); }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT));
 }
-function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); bc.postMessage('refresh'); }
+/* Copie allégée : les photos/vidéos déjà dans le cloud ne sont pas recopiées dans la mémoire du navigateur */
+function slimState(s){
+  var c=JSON.parse(JSON.stringify(s));
+  ['actu','medias','evt'].forEach(function(k){
+    (c[k]||[]).forEach(function(x){
+      if(x && x._cid){ ['img','url','vid'].forEach(function(f){ if(typeof x[f]==='string' && x[f].indexOf('data:')===0) x[f]=''; }); }
+    });
+  });
+  return c;
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(slimState(state))); }
+  catch(e){ try{ console.warn('Mémoire locale pleine : les données restent dans le cloud'); }catch(e2){} }
+  try{ if(bc) bc.postMessage('refresh'); }catch(e){}
+}
 var state = load();
 window.state = state;
 for(const k in DEFAULT){ if(state[k]===undefined) state[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
 if(state.cfg.radioUrl===undefined) state.cfg.radioUrl='';
 if(state.cfg.radios===undefined) state.cfg.radios = state.cfg.radioUrl ? [{nom:'ARM Radio', url:state.cfg.radioUrl}] : [];
 if(!state.cfg.stripeLink) state.cfg.stripeLink='https://buy.stripe.com/28E00kaWY2yYduP8Rlbsc00';
-['fb','tk','ig','tw'].forEach(k=>{ if(state.cfg[k]===undefined) state.cfg[k]=''; });
+['fb','tk','ig','tw','cldName','cldPreset'].forEach(k=>{ if(state.cfg[k]===undefined) state.cfg[k]=''; });
 if(state.cfg.visioLive===undefined) state.cfg.visioLive=false;
 if(state.cfg.audioLive===undefined) state.cfg.audioLive=false;
 /* Nettoyage : retirer les anciens champs ARM TV et neutraliser radioUrl obsolète */
@@ -1393,6 +1417,7 @@ function go(p){
   if(p==='admin' && state.auth.logged) showDash();
   if(p==='redaction' && window.journoSession) showJournoDash();
   if(p==='adhesion' && window.MALI_GEO){ try{ if(!document.getElementById('adhRegion').options.length || document.getElementById('adhRegion').options.length<2) popRegions('adhRegion'); }catch(e){} }
+  try{ majBoutonPublier(); }catch(e){}
   if(p==='visio'){ try{ renderVisioAccess(); studioShow(true); }catch(e){} }
   else { try{ if(_stStream) studioClose(); }catch(e){} }
 }
@@ -1409,8 +1434,24 @@ function modal(html){ document.getElementById('modalBody').innerHTML=html; docum
 function fermerModal(){ document.getElementById('modal').classList.remove('open'); }
 
 /* ==================== BROADCAST ==================== */
-const bc = new BroadcastChannel('arm_sync');
-bc.onmessage = ()=>{ state = load(); renderAll(); };
+var bc = null;
+try{
+  if(typeof BroadcastChannel!=='undefined'){
+    bc = new BroadcastChannel('arm_sync');
+    bc.onmessage = function(){
+      var fresh = load();
+      ['actu','medias','evt'].forEach(function(k){
+        var old={}; (state[k]||[]).forEach(function(x){ if(x && x._cid) old[x._cid]=x; });
+        (fresh[k]||[]).forEach(function(x){
+          var o = x && x._cid ? old[x._cid] : null;
+          if(o){ ['img','url','vid'].forEach(function(f){ if(!x[f] && o[f]) x[f]=o[f]; }); }
+        });
+      });
+      Object.keys(fresh).forEach(function(k){ state[k]=fresh[k]; });
+      renderAll();
+    };
+  }
+}catch(e){ bc=null; }
 
 /* ==================== UTILS ==================== */
 function fmtDate(s){ if(!s) return ''; try{ const d=new Date(s); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}); }catch(e){ return s; } }
@@ -1430,6 +1471,7 @@ function detectVideo(url){
   const u=String(url).trim();
   let m;
   // Fichier direct (extension)
+  if(/^data:video\//i.test(u) || /res\.cloudinary\.com\/[^\/]+\/video\/upload\//i.test(u)) return { type:'file', src:u };
   if(/\.(mp4|webm|ogg|ogv|mov|m3u8)(\?|#|$)/i.test(u)) return { type:'file', src:u };
   // YouTube
   m=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([\w-]{11})/);
@@ -1906,13 +1948,16 @@ function renderEvt(){
       <div>${nl2br(e.txt||'')}</div></div>`;
   }).join('') : '<p class="muted">Aucun événement programmé.</p>';
 }
+function mediaVideoHTML(url){
+  var v=detectVideo(url);
+  if(v && v.type==='iframe') return '<iframe src="'+escape(v.embed)+'" style="width:100%;height:160px;border:0" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe>';
+  if(url) return '<video src="'+escape(url)+'" controls playsinline preload="metadata" style="width:100%"></video>';
+  return '<div class="muted" style="padding:30px;text-align:center">Vidéo en cours de chargement…</div>';
+}
 function renderMedias(){
   document.getElementById('media-list').innerHTML = state.medias.length ? state.medias.map(m=>`
     <div class="item">
-      ${m.type==='video' ? (m.url.includes('youtube.com')||m.url.includes('youtu.be')||m.url.includes('vimeo.com')
-          ? `<iframe src="${escape(m.url.replace('watch?v=','embed/'))}" style="width:100%;height:140px;border:0" allowfullscreen></iframe>`
-          : `<video src="${escape(m.url)}" controls></video>`)
-        : `<img src="${escape(m.url)}" alt=""/>`}
+      ${m.type==='video' ? mediaVideoHTML(m.url||'') : (m.url ? `<img src="${escape(m.url)}" alt="" loading="lazy"/>` : '<div class="muted" style="padding:30px;text-align:center">Image en cours de chargement…</div>')}
       <div class="cap">${escape(m.leg||'')}</div></div>`).join('') : '<p class="muted">Aucun média ajouté.</p>';
 }
 /* ---- Scroll infini sur la page Adhérents ---- */
@@ -1988,6 +2033,7 @@ function renderAll(){
   renderFlash();
   renderArmRadio(); renderHomeLive(); renderPodcasts(); renderSocial();
   try{ renderVisioAccess(); studioShow(false); }catch(e){}
+  try{ majBoutonPublier(); }catch(e){}
   renderAccueil(); renderProgramme(); renderBureau(); renderActu(); renderEvt(); renderMedias(); renderAdh(); renderChat();
   if(state.auth.logged) renderAdmin();
   try{ injectArticleSchema(); injectEventSchema(); }catch(e){}
@@ -2387,6 +2433,8 @@ function showDash(){
   document.getElementById('pRIB').value = state.cfg.rib||'';
   if(document.getElementById('pStripe')) document.getElementById('pStripe').value = state.cfg.stripeLink||'';
   ['fb','tk','ig','tw'].forEach(k=>{ const el=document.getElementById('p'+k.charAt(0).toUpperCase()+k.slice(1)); if(el) el.value=state.cfg[k]||''; });
+  if(document.getElementById('pCldName')) document.getElementById('pCldName').value=state.cfg.cldName||'';
+  if(document.getElementById('pCldPreset')) document.getElementById('pCldPreset').value=state.cfg.cldPreset||'';
   document.getElementById('pAdr').value = state.cfg.adresse||'';
   document.getElementById('pMail').value = state.cfg.mail||'';
   if(document.getElementById('radiosListAdmin')) renderRadiosAdmin();
@@ -2429,7 +2477,7 @@ function renderAdmin(){
       <div class="muted" style="font-size:12px">${fmtDT(e.date)} · ${escape(e.lieu||'')}</div>
       <button class="btn sm warn" onclick="suppEvt('${e.id}')" style="margin-top:6px">🗑️ Supprimer</button></div>`).join('') || '<p class="muted">Aucun événement</p>';
   document.getElementById('aMediaList').innerHTML = state.medias.map(m=>`
-    <div class="item">${m.type==='video' ? (m.url.includes('youtube')||m.url.includes('vimeo') ? `<iframe src="${escape(m.url.replace('watch?v=','embed/'))}" style="width:100%;height:140px;border:0"></iframe>` : `<video src="${escape(m.url)}" controls></video>`) : `<img src="${escape(m.url)}"/>`}
+    <div class="item">${m.type==='video' ? mediaVideoHTML(m.url||'') : (m.url ? `<img src="${escape(m.url)}"/>` : '<div class="muted" style="padding:20px">Image en cours de chargement…</div>')}
       <div class="cap">${escape(m.leg||'')} <button class="btn sm warn" onclick="suppMedia('${m.id}')">🗑️</button></div></div>`).join('') || '<p class="muted">Aucun média</p>';
   document.querySelector('#aAdhTable tbody').innerHTML = state.adh.map(a=>`
     <tr><td><strong>${escape(a.num)}</strong></td><td>${escape((a.prenom||'')+' '+a.nom)}</td><td>${escape(a.tel||'')}</td>
@@ -2652,7 +2700,9 @@ function renvoyerArticle(id){
 }
 function publierDraft(d){
   // Transfère le brouillon vers les actualités publiques
-  state.actu.push({ id:'a'+Date.now(), date:Date.now(), titre:d.titre, cat:d.cat, img:d.img, txt:d.txt, auteur:d.auteurNom });
+  var pubA={ id:'a'+Date.now(), date:Date.now(), titre:d.titre, cat:d.cat, img:d.img, txt:d.txt, auteur:d.auteurNom };
+  state.actu.push(pubA);
+  try{ if(window.CLOUD && window.CLOUD.push) window.CLOUD.push('actu', pubA); }catch(e){}
   d.statut='publie'; d.histo.push({r:window.journoSession.nom,a:'PUBLIÉ',t:Date.now()});
   save(); toast('🎉 Article publié sur le site !');
   notifierLocale('📰 Nouvelle actualité ARM', d.titre);
@@ -2699,7 +2749,7 @@ function renderDrafts(){
   }).join('');
 }
 
-function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); state.cfg.fb=val('pFb'); state.cfg.tk=val('pTk'); state.cfg.ig=val('pIg'); state.cfg.tw=val('pTw'); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
+function saveParam(){ state.cfg.nom=val('pNom'); state.cfg.devise=val('pDev'); state.cfg.mm=val('pMM'); state.cfg.rib=val('pRIB'); state.cfg.adresse=val('pAdr'); state.cfg.mail=val('pMail'); state.cfg.stripeLink=val('pStripe'); state.cfg.fb=val('pFb'); state.cfg.tk=val('pTk'); state.cfg.ig=val('pIg'); state.cfg.tw=val('pTw'); state.cfg.cldName=(val('pCldName')||'').trim(); state.cfg.cldPreset=(val('pCldPreset')||'').trim(); save(); toast('✓ Paramètres enregistrés'); renderAll(); renderArmRadio(); }
 function changerMDP(){
   if(val('pPass1')!==val('pPass2') || !val('pPass1')){ toast('⚠️ Les mots de passe ne correspondent pas'); return; }
   state.auth.pass = val('pPass1'); save(); toast('🔐 Mot de passe modifié');
@@ -2753,6 +2803,97 @@ function publierEvt(){
   ['eTitre','eDate','eLieu','eTxt'].forEach(k=>document.getElementById(k).value=''); renderAll();
 }
 function suppEvt(id){ if(!confirm('Supprimer ?'))return; state.evt=state.evt.filter(x=>x.id!==id); save(); renderAll(); }
+/* ===== Photos / vidéos depuis l'appareil (gratuit) ===== */
+function compresserPhoto(f, done){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width, h=img.height, MAX=1280;
+      if(w>MAX||h>MAX){ if(w>h){ h=Math.round(h*MAX/w); w=MAX; } else { w=Math.round(w*MAX/h); h=MAX; } }
+      var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+      var q=0.8, d=c.toDataURL('image/jpeg',q);
+      while(d.length>380*1024 && q>0.3){ q-=0.1; d=c.toDataURL('image/jpeg',q); }
+      done(d, Math.round(d.length/1024));
+    };
+    img.onerror=function(){ toast('⚠️ Photo illisible'); };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(f);
+}
+function cloudVideoReady(){ return !!(state.cfg && state.cfg.cldName && state.cfg.cldPreset); }
+function envoyerVideoCloud(f, onProg, onOk, onErr){
+  var fd=new FormData(); fd.append('file', f); fd.append('upload_preset', state.cfg.cldPreset); fd.append('folder','arm');
+  var x=new XMLHttpRequest();
+  x.open('POST','https://api.cloudinary.com/v1_1/'+encodeURIComponent(state.cfg.cldName)+'/video/upload');
+  x.upload.onprogress=function(e){ if(e.lengthComputable && onProg) onProg(Math.round(e.loaded*100/e.total)); };
+  x.onload=function(){
+    var r=null; try{ r=JSON.parse(x.responseText); }catch(e){}
+    if(x.status>=200 && x.status<300 && r && r.secure_url) onOk(r.secure_url);
+    else onErr((r && r.error && r.error.message) ? r.error.message : 'Envoi refusé (vérifiez le Cloud name et le preset Unsigned)');
+  };
+  x.onerror=function(){ onErr('Connexion perdue pendant l\'envoi'); };
+  x.send(fd);
+}
+function choisirPhotoPour(inp, fieldId, prevId){
+  var f=inp.files && inp.files[0]; if(!f) return;
+  var pv=document.getElementById(prevId); if(pv) pv.textContent='⏳ Préparation…';
+  compresserPhoto(f, function(d,kb){
+    document.getElementById(fieldId).value=d;
+    if(pv) pv.innerHTML='<img src="'+d+'" style="height:44px;border-radius:6px;vertical-align:middle"/> ✓ '+kb+' Ko';
+  });
+  inp.value='';
+}
+function choisirVideoPour(inp, fieldId, prevId){
+  var f=inp.files && inp.files[0]; if(!f) return;
+  var pv=document.getElementById(prevId);
+  if(cloudVideoReady()){
+    if(pv) pv.textContent='⏳ Envoi… 0 %';
+    envoyerVideoCloud(f, function(pc){ if(pv) pv.textContent='⏳ Envoi… '+pc+' %'; },
+      function(url){ document.getElementById(fieldId).value=url; if(pv) pv.textContent='✓ Vidéo en ligne, prête à publier'; },
+      function(msg){ if(pv) pv.textContent='⚠️ '+msg; });
+  } else if(f.size<=600*1024){
+    var r=new FileReader();
+    r.onload=function(e){ document.getElementById(fieldId).value=e.target.result; if(pv) pv.textContent='✓ Vidéo courte prête ('+Math.round(f.size/1024)+' Ko)'; };
+    r.readAsDataURL(f);
+  } else {
+    if(pv) pv.textContent='⚠️ '+Math.round(f.size/1024/1024*10)/10+' Mo : trop lourd. Activez l\'hébergeur vidéo gratuit (Admin → Paramètres) ou collez un lien YouTube/Facebook.';
+  }
+  inp.value='';
+}
+/* Bouton « Publier » visible sur le site public quand l'administrateur est connecté */
+function majBoutonPublier(){
+  var b=document.getElementById('quickPubBtn'); if(!b) return;
+  var admin=!!(state.auth && state.auth.logged);
+  var act=document.querySelector('.page.active');
+  b.style.display = (admin && !(act && act.id==='page-admin')) ? 'flex' : 'none';
+}
+function ouvrirPublication(){
+  var c=document.getElementById('nCat');
+  var opts=c ? c.innerHTML : '<option>Communiqué</option>';
+  modal('<h3>➕ Publier sur le site</h3>'+
+    '<label>Titre *</label><input type="text" id="qpTitre"/>'+
+    '<label style="margin-top:8px;display:block">Catégorie</label><select id="qpCat">'+opts+'</select>'+
+    '<label style="margin-top:8px;display:block">Texte *</label><textarea id="qpTxt" style="min-height:120px"></textarea>'+
+    '<div style="margin-top:10px"><label class="btn sm alt" style="cursor:pointer;display:inline-block">📷 Photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="choisirPhotoPour(this,\'qpImg\',\'qpImgPrev\')"/></label> <span id="qpImgPrev" class="muted" style="font-size:12px"></span></div>'+
+    '<input type="hidden" id="qpImg"/>'+
+    '<div style="margin-top:8px"><label class="btn sm alt" style="cursor:pointer;display:inline-block">🎥 Vidéo<input type="file" accept="video/*" style="display:none" onchange="choisirVideoPour(this,\'qpVid\',\'qpVidPrev\')"/></label> <span id="qpVidPrev" class="muted" style="font-size:12px"></span></div>'+
+    '<input type="url" id="qpVid" placeholder="…ou collez un lien vidéo (YouTube, Facebook, TikTok…)" style="margin-top:6px"/>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" onclick="validerPublication()">📢 Publier</button> <button class="btn warn" onclick="fermerModal()">Annuler</button></div>');
+}
+function validerPublication(){
+  var t=(val('qpTitre')||'').trim(), x=(val('qpTxt')||'').trim();
+  if(!t||!x){ toast('⚠️ Titre et texte requis'); return; }
+  var prog=document.getElementById('qpVidPrev');
+  if(prog && /Envoi/.test(prog.textContent)){ toast('⏳ Attendez la fin de l\'envoi de la vidéo'); return; }
+  document.getElementById('nTitre').value=t;
+  document.getElementById('nTxt').value=x;
+  document.getElementById('nImg').value=val('qpImg')||'';
+  document.getElementById('nVid').value=val('qpVid')||'';
+  var c=document.getElementById('nCat'); if(c) c.value=val('qpCat');
+  publierActu();
+  fermerModal();
+}
 function chargerFichierMedia(){
   const f = document.getElementById('mdFile').files[0]; if(!f) return;
   const isImg = f.type.startsWith('image/'); const isVid = f.type.startsWith('video/');
@@ -2764,11 +2905,11 @@ function chargerFichierMedia(){
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height; const MAX = 1200;
+        let w = img.width, h = img.height; const MAX = 1280;
         if(w > MAX || h > MAX){ if(w > h){ h = Math.round(h * MAX / w); w = MAX; } else { w = Math.round(w * MAX / h); h = MAX; } }
         canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        let dataUrl = canvas.toDataURL('image/jpeg', 0.85); let q = 0.85;
-        while(dataUrl.length > 900*1024 && q > 0.3){ q -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', q); }
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.8); let q = 0.8;
+        while(dataUrl.length > 380*1024 && q > 0.3){ q -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', q); }
         document.getElementById('mdUrl').value = dataUrl;
         const sizeKB = Math.round(dataUrl.length / 1024);
         document.getElementById('mdPreview').innerHTML = `<img src="${dataUrl}" style="max-width:240px;border-radius:8px;border:2px solid var(--vert)"/><div class="muted" style="font-size:12px;margin-top:4px">✓ ${w}×${h}px · ${sizeKB} Ko · prêt</div>`;
@@ -2778,9 +2919,18 @@ function chargerFichierMedia(){
     };
     reader.readAsDataURL(f);
   } else {
-    if(f.size > 800*1024){
-      toast('⚠️ Vidéo trop grande (max 800 Ko). Astuce : YouTube + URL.');
-      document.getElementById('mdPreview').innerHTML = `<div style="color:var(--rouge);padding:10px;background:#fde2e6;border-radius:8px">⚠️ ${Math.round(f.size/1024)} Ko trop volumineux.</div>`;
+    if(cloudVideoReady()){
+      document.getElementById('mdPreview').innerHTML='<div class="muted" id="mdUpProg">⏳ Envoi de la vidéo… 0 %</div>';
+      envoyerVideoCloud(f, function(pc){ var e=document.getElementById('mdUpProg'); if(e) e.textContent='⏳ Envoi de la vidéo… '+pc+' %'; }, function(url){
+        document.getElementById('mdUrl').value = url;
+        document.getElementById('mdPreview').innerHTML = '<video src="'+escape(url)+'" style="max-width:240px;border-radius:8px;border:2px solid var(--vert)" controls playsinline></video><div class="muted" style="font-size:12px;margin-top:4px">✓ Vidéo en ligne · prête</div>';
+        toast('✓ Vidéo envoyée');
+      }, function(msg){ document.getElementById('mdPreview').innerHTML='<div style="color:var(--rouge)">⚠️ '+escape(msg)+'</div>'; });
+      return;
+    }
+    if(f.size > 600*1024){
+      toast('⚠️ Vidéo trop grande (max 600 Ko sans hébergeur vidéo). Voir Admin → Paramètres → Vidéos.');
+      document.getElementById('mdPreview').innerHTML = `<div style="color:var(--rouge);padding:10px;background:#fde2e6;border-radius:8px">⚠️ ${Math.round(f.size/1024)} Ko : trop volumineux. Activez l'hébergeur vidéo gratuit (Admin → Paramètres) ou mettez la vidéo sur YouTube/Facebook et collez le lien.</div>`;
       document.getElementById('mdFile').value = ''; return;
     }
     const reader = new FileReader();
