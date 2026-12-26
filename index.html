@@ -1425,7 +1425,7 @@ function go(p){
 }
 document.querySelectorAll('nav.menu button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.getElementById('hamb').onclick=()=>document.getElementById('menu').classList.toggle('open');
-window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(h) go(h); });
+window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if(!h) return; if(h.indexOf('art-')===0){ ouvrirArticleDepuisLien(h,0); return; } go(h); });
 /* Fermeture du lecteur d'article */
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeArticle(); } });
 (function(){ const ov=document.getElementById('pmReaderOv'); if(ov) ov.addEventListener('click', e=>{ if(e.target===ov) closeArticle(); }); })();
@@ -1768,6 +1768,93 @@ function goRubrique(cat, btnEl){
 }
 
 /* Lecteur d'article (modal) */
+/* ===== Diffusion vers les réseaux et autres sites (gratuit, sans clé API) ===== */
+function artUrl(a){ return SITE_URL+'/#art-'+a.id; }
+function artTexte(a){
+  var t=(a.txt||'').replace(/\s+/g,' ').trim();
+  return a.titre + (t ? ' — ' + t.slice(0,220) + (t.length>220?'…':'') : '');
+}
+function _diff(a){ return { u:encodeURIComponent(artUrl(a)), t:encodeURIComponent(a.titre), x:encodeURIComponent(artTexte(a)), full:encodeURIComponent(artTexte(a)+'\n\n'+artUrl(a)) }; }
+function diffusionHTML(a, admin){
+  var d=_diff(a), id=escape(String(a.id));
+  var B=function(href,bg,lbl){ return '<a class="btn sm" target="_blank" rel="noopener" href="'+href+'" style="background:'+bg+';color:#fff;border:0;margin:0 6px 6px 0">'+lbl+'</a>'; };
+  var html='<div style="display:flex;flex-wrap:wrap">'+
+    '<button class="btn sm" onclick="partagerNatif(\''+id+'\')" style="margin:0 6px 6px 0">📱 Partager (applis du téléphone)</button>'+
+    B('https://www.facebook.com/sharer/sharer.php?u='+d.u,'#1877f2','📘 Facebook')+
+    B('https://twitter.com/intent/tweet?text='+d.x+'&url='+d.u,'#000','𝕏 Twitter')+
+    B('https://wa.me/?text='+d.full,'#25d366','💬 WhatsApp')+
+    B('https://t.me/share/url?url='+d.u+'&text='+d.x,'#229ed9','✈️ Telegram')+
+    B('https://www.linkedin.com/sharing/share-offsite/?url='+d.u,'#0a66c2','💼 LinkedIn')+
+    '<a class="btn sm alt" href="mailto:?subject='+d.t+'&body='+d.full+'" style="margin:0 6px 6px 0">✉️ E-mail</a>'+
+    '<a class="btn sm alt" href="sms:?&body='+d.full+'" style="margin:0 6px 6px 0">📨 SMS</a>'+
+    '<button class="btn sm alt" onclick="copierLienArt(\''+id+'\')" style="margin:0 6px 6px 0">🔗 Copier le lien</button>'+
+    '</div>';
+  if(admin){
+    html+='<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">'+
+      '<div class="muted" style="font-size:12px;margin-bottom:6px">Pour TikTok, YouTube, Instagram et les autres sites : le texte est copié et le média téléchargé, il ne reste qu\'à coller et envoyer.</div>'+
+      '<div style="display:flex;flex-wrap:wrap">'+
+      '<button class="btn sm" style="background:#000;color:#fff;border:0;margin:0 6px 6px 0" onclick="publierAilleurs(\''+id+'\',\'https://www.tiktok.com/upload\')">🎵 TikTok</button>'+
+      '<button class="btn sm" style="background:#ff0000;color:#fff;border:0;margin:0 6px 6px 0" onclick="publierAilleurs(\''+id+'\',\'https://studio.youtube.com\')">▶️ YouTube</button>'+
+      '<button class="btn sm" style="background:#c13584;color:#fff;border:0;margin:0 6px 6px 0" onclick="publierAilleurs(\''+id+'\',\'https://www.instagram.com\')">📷 Instagram</button>'+
+      '<button class="btn sm alt" style="margin:0 6px 6px 0" onclick="publierAilleurs(\''+id+'\',\'\')">🌐 Autre site (copier le texte)</button>'+
+      '</div></div>';
+  }
+  return html;
+}
+function _artById(id){ return state.actu.find(function(x){ return String(x.id)===String(id); }); }
+function copierTexte(t, msg){
+  function fallback(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); }
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){}, fallback); } else fallback(); }catch(e){ fallback(); }
+  if(msg) toast(msg);
+}
+function copierLienArt(id){ var a=_artById(id); if(a) copierTexte(artUrl(a), '🔗 Lien copié'); }
+function dataUrlVersFichier(du, nom){
+  try{
+    var parts=du.split(','), mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
+    var bin=atob(parts[1]), n=bin.length, arr=new Uint8Array(n);
+    for(var i=0;i<n;i++) arr[i]=bin.charCodeAt(i);
+    return new File([arr], nom+'.'+(mime.split('/')[1]||'bin').replace('jpeg','jpg'), {type:mime});
+  }catch(e){ return null; }
+}
+function partagerNatif(id){
+  var a=_artById(id); if(!a) return;
+  var data={ title:a.titre, text:artTexte(a), url:artUrl(a) };
+  if(!navigator.share){ copierTexte(artTexte(a)+'\n\n'+artUrl(a), '📋 Texte et lien copiés : collez-les où vous voulez'); return; }
+  var media=(a.img && a.img.indexOf('data:')===0) ? a.img : ((a.vid && a.vid.indexOf('data:')===0) ? a.vid : '');
+  if(media){
+    var f=dataUrlVersFichier(media,'ARM-'+a.id);
+    if(f && navigator.canShare && navigator.canShare({files:[f]})){ data.files=[f]; }
+  }
+  navigator.share(data).then(function(){}, function(err){
+    if(data.files && err && err.name!=='AbortError'){ delete data.files; navigator.share(data).then(function(){},function(){}); }
+  });
+}
+function telechargerMediaArt(a){
+  var src = (a.vid && detectVideo(a.vid) && detectVideo(a.vid).type==='file') ? a.vid : (a.img || '');
+  if(!src) return false;
+  var el=document.createElement('a'); el.href=src; el.download='ARM-'+a.id; el.target='_blank'; el.rel='noopener';
+  document.body.appendChild(el); el.click(); el.remove();
+  return true;
+}
+function publierAilleurs(id, site){
+  var a=_artById(id); if(!a) return;
+  copierTexte(artTexte(a)+'\n\n'+artUrl(a));
+  var dl=telechargerMediaArt(a);
+  toast(dl ? '📋 Texte copié · ⬇️ média téléchargé' : '📋 Texte et lien copiés');
+  if(site) setTimeout(function(){ window.open(site,'_blank','noopener'); }, 500);
+}
+function ouvrirDiffusion(id){
+  var a=_artById(id); if(!a) return;
+  modal('<h3>📣 Diffuser « '+escape(a.titre)+' »</h3><p class="muted" style="font-size:13px">L\'article est en ligne sur le site. Partagez-le maintenant :</p>'+diffusionHTML(a, true)+
+    '<div style="margin-top:12px"><button class="btn alt" onclick="fermerModal()">Fermer</button></div>');
+}
+/* Lien direct vers un article : https://mouve-arm.vercel.app/#art-<id> */
+function ouvrirArticleDepuisLien(h, essais){
+  var id=h.slice(4);
+  if(_artById(id)){ go('actualites'); setTimeout(function(){ openArticle(id); }, 50); return; }
+  if((essais||0) < 12) setTimeout(function(){ ouvrirArticleDepuisLien(h, (essais||0)+1); }, 700);
+  else go('actualites');
+}
 function openArticle(id){
   const a=state.actu.find(x=>String(x.id)===String(id)); if(!a) return;
   document.getElementById('pmReaderHero').style.cssText = 'position:relative;width:100%;padding-bottom:56.25%;height:0;'+artBg(a)+';background-size:cover;background-position:center';
@@ -1778,11 +1865,9 @@ function openArticle(id){
     <div class="pm-reader-meta"><span class="au" style="color:var(--vert-d);font-weight:600">${escape(a.auteur||'La rédaction ARM')}</span><span>·</span><span>${fmtDate(a.date)}</span></div>
     ${actuMediaHTML(a)}
     <div class="pm-reader-content">${nl2br(a.txt||'')}</div>
-    <div class="pm-reader-share">
-      <span class="lbl">Partager</span>
-      <a class="pm-sh" style="background:#1877f2" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}">f</a>
-      <a class="pm-sh" style="background:#000" target="_blank" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(a.titre)}">𝕏</a>
-      <a class="pm-sh" style="background:#25d366" target="_blank" href="https://wa.me/?text=${encodeURIComponent(a.titre)}">✆</a>
+    <div class="pm-reader-share" style="display:block">
+      <span class="lbl" style="display:block;margin-bottom:8px">Partager et envoyer</span>
+      ${diffusionHTML(a)}
     </div>
     <div style="margin-top:1.6rem">
       <h4 style="font-family:var(--display);font-size:1.2rem;color:var(--vert-d);margin-bottom:.6rem">💬 Commentaires (${coms.length})</h4>
@@ -2492,7 +2577,7 @@ function renderAdmin(){
     <div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
       <span class="tag v">${escape(a.cat||'')}</span><strong style="margin-left:6px">${escape(a.titre)}</strong>
       <div class="muted" style="font-size:12px">${fmtDate(a.date)}</div>
-      <button class="btn sm warn" onclick="suppActu('${a.id}')" style="margin-top:6px">🗑️ Supprimer</button></div>`).join('') || '<p class="muted">Aucune actualité</p>';
+      <button class="btn sm" onclick="diffuserActu('${a.id}')" style="margin-top:6px">📣 Diffuser</button> <button class="btn sm warn" onclick="suppActu('${a.id}')" style="margin-top:6px">🗑️ Supprimer</button></div>`).join('') || '<p class="muted">Aucune actualité</p>';
   document.getElementById('aEvtList').innerHTML = state.evt.map(e=>`
     <div style="padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
       <span class="tag j">${escape(e.type||'')}</span><strong style="margin-left:6px">${escape(e.titre)}</strong>
@@ -2822,7 +2907,9 @@ function publierActu(){
   notifierLocale('📰 Nouvelle actualité ARM', a.titre);
   injectArticleSchema(); pingIndexNow([SITE_URL+'/', SITE_URL+'/#actualites']);
   ['nTitre','nImg','nVid','nTxt'].forEach(k=>document.getElementById(k).value=''); renderAll();
+  setTimeout(function(){ try{ ouvrirDiffusion(a.id); }catch(e){} }, 300);
 }
+function diffuserActu(id){ ouvrirDiffusion(id); }
 function suppActu(id){ if(!confirm('Supprimer ?'))return; state.actu=state.actu.filter(x=>x.id!==id); save(); renderAll(); }
 function publierEvt(){
   const e={ id:'e'+Date.now(), dateAdded:Date.now(), titre:val('eTitre'), date:val('eDate'), lieu:val('eLieu'), type:val('eType'), txt:val('eTxt') };
@@ -2921,8 +3008,8 @@ function validerPublication(){
   document.getElementById('nImg').value=val('qpImg')||'';
   document.getElementById('nVid').value=val('qpVid')||'';
   var c=document.getElementById('nCat'); if(c) c.value=val('qpCat');
-  publierActu();
   fermerModal();
+  publierActu();
 }
 function chargerFichierMedia(){
   const f = document.getElementById('mdFile').files[0]; if(!f) return;
@@ -3073,8 +3160,8 @@ const INDEXNOW_KEY = 'a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3';
 const SITE_URL = 'https://mouve-arm.vercel.app';
 function pingIndexNow(urls){
   if(!Array.isArray(urls)) urls=[urls];
-  urls.forEach(u=>{ const ping = `https://api.indexnow.org/IndexNow?url=${encodeURIComponent(u)}&key=${INDEXNOW_KEY}&keyLocation=${encodeURIComponent(SITE_URL+'/'+INDEXNOW_KEY+'.txt')}`; try{ fetch(ping, { mode:'no-cors' }); }catch(e){} });
-  try{ fetch('https://api.indexnow.org/IndexNow', { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ host:'mouve-arm.vercel.app', key:INDEXNOW_KEY, keyLocation:SITE_URL+'/'+INDEXNOW_KEY+'.txt', urlList:urls }) }); }catch(e){}
+  urls.forEach(u=>{ const ping = `https://api.indexnow.org/IndexNow?url=${encodeURIComponent(u)}&key=${INDEXNOW_KEY}&keyLocation=${encodeURIComponent(SITE_URL+'/'+INDEXNOW_KEY+'.txt')}`; try{ fetch(ping, { mode:'no-cors' }).catch(function(){}); }catch(e){} });
+  try{ fetch('https://api.indexnow.org/IndexNow', { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ host:'mouve-arm.vercel.app', key:INDEXNOW_KEY, keyLocation:SITE_URL+'/'+INDEXNOW_KEY+'.txt', urlList:urls }) }).catch(function(){}); }catch(e){}
 }
 function injectArticleSchema(){
   const old = document.getElementById('schemaActu'); if(old) old.remove();
@@ -3202,7 +3289,9 @@ function init(){
     pmd.textContent = jours[d.getDay()]+' '+d.getDate()+' '+mois[d.getMonth()]+' '+d.getFullYear()+' · Bamako';
   }
   renderAll();
-  const h=location.hash.slice(1); if(h && document.getElementById('page-'+h)) go(h);
+  const h=location.hash.slice(1);
+  if(h && h.indexOf('art-')===0) ouvrirArticleDepuisLien(h,0);
+  else if(h && document.getElementById('page-'+h)) go(h);
 }
 init();
 </script>
